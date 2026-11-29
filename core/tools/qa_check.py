@@ -8,6 +8,7 @@ Mushanhe Video Engine — 成片出片检查（只用 ffmpeg / ffprobe，不装�
 4 项检查（结果四档：FAIL / WARN / PASS / 未运行；某项没跑成记「未运行」，不算通过）：
   ① 音画时长：音轨与视频轨时长差 > 1 帧           → FAIL（没有音轨也算 FAIL）
   ② 黑屏    ：blackdetect 连续 ≥ 0.5 秒            → FAIL
+              （贴着片头 0 秒起 / 片尾到最后一帧、且 ≤ 1.0 秒，算淡入淡出 → WARN）
   ③ 卡住不动：freezedetect 连续 ≥ 2 秒             → WARN（口播人像动作小，故不判 FAIL）
   ④ 响度    ：整片不在 −14 ± 1 LUFS，或真峰值 > −1 dBTP → WARN
 
@@ -24,6 +25,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BLACK_MIN_SEC = 0.5      # ② 黑屏阈值
+BLACK_FADE_MAX = 1.0     # ② 贴着片头 / 片尾且 ≤ 此秒数 → 算淡入淡出，只 WARN
+EDGE_TOL = 0.1           # ② 判断"贴着片头 / 片尾"的容差（约 3 帧）
 FREEZE_MIN_SEC = 2.0     # ③ 定格阈值
 LUFS_TARGET, LUFS_TOL = -14.0, 1.0
 TP_MAX = -1.0
@@ -114,12 +117,19 @@ def check_black(path, dur):
                       f"blackdetect=d={BLACK_MIN_SEC}:pix_th=0.10", "-an", "-f", "null", "-"])
     if rc != 0:
         return not_run(key, title, f"ffmpeg 退出码 {rc}：{err.strip()[-160:]}")
-    probs = []
+    fails, fades = [], []
     for m in re.finditer(r"black_start:([\d.]+)\s+black_end:([\d.]+)\s+black_duration:([\d.]+)", err):
         s, e, d = float(m[1]), float(m[2]), float(m[3])
-        probs.append({"start": s, "end": e, "text": f"{rng(s, e)}：连续黑屏 {d:.2f} 秒"})
-    if probs:
-        return item(key, title, "FAIL", f"发现 {len(probs)} 段连续 ≥{BLACK_MIN_SEC:g} 秒的黑屏", probs)
+        at_head, at_tail = s <= EDGE_TOL, e >= dur - EDGE_TOL
+        if (at_head or at_tail) and d <= BLACK_FADE_MAX:
+            where = "片头" if at_head else "片尾"
+            fades.append({"start": s, "end": e, "text": f"{rng(s, e)}：{where}黑屏 {d:.2f} 秒（≤{BLACK_FADE_MAX:g} 秒，按淡入淡出处理）"})
+        else:
+            fails.append({"start": s, "end": e, "text": f"{rng(s, e)}：连续黑屏 {d:.2f} 秒"})
+    if fails:
+        return item(key, title, "FAIL", f"发现 {len(fails)} 段连续 ≥{BLACK_MIN_SEC:g} 秒的黑屏", fails + fades)
+    if fades:
+        return item(key, title, "WARN", f"片头 / 片尾有 {len(fades)} 段 ≤{BLACK_FADE_MAX:g} 秒的黑屏，按淡入淡出处理，请确认是有意的", fades)
     return item(key, title, "PASS", f"没有连续 ≥{BLACK_MIN_SEC:g} 秒的黑屏")
 
 
