@@ -244,3 +244,5 @@ python core/tools/export_mp4.py --template 06_neobrutalism --data ../../work/ep0
 - Component interface: `create(data, ctx) → { el, layer, avatar, cams, update(localT), w? }`, `ctx = { dur, start, words, cue, cueEnd, clauseEnd }`; `update` must be deterministic. v3.4.1 adds `core/focus.js` (focus) and the `MHEngine.Badges` layer in `talk.js`.
 - Export / inspect add `clean=1&chrome=0` automatically (hide controls, switcher and the top English scene tabs); these parameters are **for tools only**, never in links for the user.
 - Shortcuts: `Space` play / pause · `1`–`9` / `0` jump to scene · `H` hide controls.
+
+- **Before delivering, you must tell the user the QA check result (`_检查.md`); with any FAIL you must not say it is done.**

@@ -247,3 +247,5 @@ python core/tools/export_mp4.py --template 06_neobrutalism --data ../../work/ep0
 - 组件接口：`create(data, ctx) → { el, layer, avatar, cams, update(localT), w? }`，`ctx = { dur, start, words, cue, cueEnd, clauseEnd }`，`update` 必须确定性。v3.4.1 新增 `core/focus.js`（聚光）、`talk.js` 牌子层 `MHEngine.Badges`。
 - 导出 / 抽帧自动带 `clean=1&chrome=0`（隐藏控制栏、切换器和顶部英文句型页签）；这两个参数**只给工具用**，不进给用户的链接。
 - 快捷键：`空格` 播放 / 暂停 · `1`–`9` / `0` 跳段 · `H` 隐藏控制栏。
+
+- **交片前必须把出片检查结果（`_检查.md`）告诉用户，有 FAIL 不能说“做好了”。**

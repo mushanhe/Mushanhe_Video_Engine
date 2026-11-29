@@ -545,6 +545,16 @@ def main():
             print("CONSOLE/PAGE ERRORS:")
             for e in errs[:40]:
                 print("  -", e)
+        # 出片检查：只报告不自动修；有 FAIL 也保留 mp4
+        qa = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "qa_check.py"), str(out_path)],
+                            capture_output=True)
+        print(qa.stdout.decode("utf-8", "replace").rstrip())
+        if qa.returncode not in (0, 1):
+            print(f"[qa] 检查没跑成（退出码 {qa.returncode}）：{qa.stderr.decode('utf-8', 'replace').strip()[-200:]}  → 记为未运行，不算通过")
+        if qa.returncode == 1:
+            print(f"[qa] 有 FAIL：mp4 已保留（{out_path}），详情见同名 _检查.md；不会自动修。")
+            print("STATUS FAIL qa")
+            sys.exit(1)
         if all_slow:
             print(f"STATUS WARN ready-timeout {len(all_slow)} 帧人像没等到解码完成（这些帧人像可能不对，请抽帧核对）")
         elif not errs:
