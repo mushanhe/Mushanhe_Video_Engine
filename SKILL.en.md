@@ -4,7 +4,7 @@
 
 # Mushanhe Video Engine · v3.5
 
-Plain HTML/CSS/JS, zero build step. `core/` is the shared kernel (camera, subtitles, avatar, transitions); `templates/01_*` ~ `templates/12_*` are the 12 style packs.
+Plain HTML/CSS/JS, zero build step. `core/` is the shared kernel (camera, subtitles, avatar, transitions); `templates/01_*` ~ `templates/16_*` are the 16 style packs.
 Rendering is deterministic in time: `?t=37.4` is always second 37.4, so every frame can be inspected and the result exported to 1080p / 4K MP4 in one command.
 
 ## 0. Before you start (once per session, silently; "silent" applies to this section only — the mandatory stops below still apply)
@@ -20,7 +20,7 @@ Rendering is deterministic in time: `?t=37.4` is always second 37.4, so every fr
 2. **Environment self-check**: `python --version` and `ffmpeg -version` (ffmpeg is only needed for MP4 export and `align.py`); when real voice-over needs aligning, also check `python -c "import faster_whisper"`;
    then run `python core/tools/smoke_test.py --packs 01_industrial_3d --times 3 --out scratch_verify/selfcheck`, which really launches a headless browser — `SMOKE PASS` means the Playwright engine is ready (if no browser is found: `pip install playwright` + `playwright install chromium`).
 
-## 1. The 12 styles (equal rank; recommend by the script's mood — 01–06 have 4 skins each + 07–12 one each = 30 skins)
+## 1. The 16 styles (equal rank; recommend by the script's mood — 01–06 have 4 skins each + 07–16 one each = 34 skins)
 
 | Style pack | Visual character | Good for | `?theme=` (first = default) |
 |---|---|---|---|
@@ -36,6 +36,10 @@ Rendering is deterministic in time: `?t=37.4` is always second 37.4, so every fr
 | `templates/10_retro_crt/` | Retro CRT terminal: phosphor-green screen, scanlines, ASCII double-line boxes, typewriter text | Programming, hacking / security, retro games, CLI tools, geek topics | Single skin (phosphor green) |
 | `templates/11_stage_glass/` | Stage glass: pure-black stage, liquid frosted-glass Bento, titanium headings, aurora gradients | Launches, AI products, premium tech, fundraising pitches, year-in-review | Single skin (aurora) |
 | `templates/12_fin_terminal/` | Finance data terminal: navy panels, amber function keys, candlesticks / sparklines, ticker tape, rating badges | Finance, investing, business analysis, data reports, earnings | Single skin (terminal) |
+| `templates/13_maximalism/` | Maximalism: pattern on pattern (stripes / polka dots / checkerboard / waves), a 6-colour palette tied together by ink-black outlines, title slammed in one colour block per character, flower medals / wavy-edged stamps / stickers everywhere, 8 patterned strips slam down to cover the screen as the transition | Youth audience, trend picks, creative inspiration, holidays & events | Single skin (cream) |
+| `templates/14_dopamine/` | Dopamine: high-saturation colour blocks (hot pink, lemon yellow, sky blue), puffy "jelly button" panels (light top, dark bottom, thick same-colour bottom edge), bouncing bubbles / four-point stars / hearts, rainbow concentric-circle pop transition | Light entertainment, everyday finds, fashion & beauty, feel-good topics | Single skin (hot pink) |
+| `templates/15_sticker/` | Sticker bomb: a wall covered in colourful stickers as the (dimmed) backdrop, content as big freshly stuck stickers with thick white borders and a peeled bottom-right corner, flying in at an angle and slowly pressing the corner flat | Youth audience, street / pop culture, listicles & round-ups, hot takes | Single skin (sticker wall) |
+| `templates/16_patchwork/` | Patchwork quilt: a quilt of colourful fabric patches (gingham / polka dots / stripes / small florals / solids + dashed stitches), sewn-on fabric patches with weave texture and stitched edges, buttons / spools / safety pins, shaking open like cloth from the middle, check marks sewn stitch by stitch as crosses | Crafts / DIY, home & living, parenting, warm storytelling | Single skin (quilt) |
 
 Skin mood guide:
 - **01**: `pearl` bright & professional · `obsidian` premium night launch · `tactical` outdoor / hardcore gear · `concrete` calm architecture / corporate
@@ -44,21 +48,21 @@ Skin mood guide:
 - **04**: `cyber` default tech · `matrix` hacking / security · `amber_lab` experiments / risk warnings · `daylight` daytime class / docs
 - **05**: `studio_dark` default NLE · `color_grade` color grading / cinematic · `light_silver` light silver look · `broadcast` live / newsroom control
 - **06**: `zine` lively default · `acid` edgy / club / gaming · `pop_pink` sweet / beauty / lifestyle · `mono_ink` comics / strong opinions
-- **07–12** have no skin capsule; the style sets the tone: teaching → 07 · Eastern classical → 08 · gentle lifestyle → 09 · geek retro → 10 · premium launch → 11 · data & money → 12.
+- **07–16** have no skin capsule; the style sets the tone: teaching → 07 · Eastern classical → 08 · gentle lifestyle → 09 · geek retro → 10 · premium launch → 11 · data & money → 12 · trend picks → 13 · light entertainment → 14 · street / pop culture → 15 · crafts & warmth → 16.
   To fine-tune colors, put a color key from that pack's `index.html` whitelist into the script's `theme` (e.g. for 08: `{ "cinnabar": "#A61B1B" }`).
-- **Rule of thumb**: match the "Good for" column first, then the mood: bright & rational 01/02/09 · dark tech 04/05/10/11/12 · narrative investigation 03 · youthful impact 06 · classroom 07 · Chinese style 08.
+- **Rule of thumb**: match the "Good for" column first, then the mood: bright & rational 01/02/09 · dark tech 04/05/10/11/12 · narrative investigation 03 · youthful impact 06 · classroom 07 · Chinese style 08 · trend picks 13 · light entertainment 14 · street / pop culture 15 · crafts & warmth 16.
 
 Skin priority (01–06): URL `?theme=` > script `theme.preset` > default skin. The skin capsule in the top-right switches without reload and syncs the URL; `H` hides it together with the HUD.
-All 12 preview pages have a "🎨 Switch style 01–12" switcher in the top-right: it carries the current `?data=` script (path auto-rebased) and the current playback time, but not `?theme=`;
+All 16 preview pages have a "🎨 Switch style 01–16" switcher in the top-right: it carries the current `?data=` script (path auto-rebased) and the current playback time, but not `?theme=`;
 it hides with `H`, and never appears with `?clean=1` (frame inspection / export) or inside an iframe.
 Since v3.2.2 packs 03 / 11 / 12 live in `03_investigative_desk` / `11_stage_glass` / `12_fin_terminal` (old folder URLs no longer work); 05's skins are now `studio_dark` / `color_grade` / `light_silver`, and the v3.2.1-and-earlier skin names keep working in `?theme=`, `theme.preset` and `meta.themeCues` (mapping in `templates/05_pro_nle/themes.js`).
 01 also has 4 layout variants (set `"variant"` on a scene): `cover:blueprint` · `stat:gauge` · `steps:conveyor` · `compare:split`; see `templates/01_industrial_3d/demo_variants.json`.
 
-## 2. Scene types: 10 chart types + 1 kernel type `talk` (shared by all 12 style packs; **when writing a script, pick by the recipes in section 2.5 first**)
+## 2. Scene types: 10 chart types + 1 kernel type `talk` (shared by all 16 style packs; **when writing a script, pick by the recipes in section 2.5 first**)
 
 | `type` | Use it only when the narration really contains this structure |
 |---|---|
-| `talk` | Full-screen presenter + 1–2 keywords popping in as they are spoken (kernel type, all 12 packs). From v3.5 it is **no longer the default**: full screen is only for recipe 8 "full-screen accent" (1–2 per video, 2–3 s each, ≤ 20% total); plain transition sentences merge into info pages per recipe 9 |
+| `talk` | Full-screen presenter + 1–2 keywords popping in as they are spoken (kernel type, all 16 packs). From v3.5 it is **no longer the default**: full screen is only for recipe 8 "full-screen accent" (1–2 per video, 2–3 s each, ≤ 20% total); plain transition sentences merge into info pages per recipe 9 |
 | `cover` | Opening title, chapter number |
 | `stat` | The narration says a concrete number (count-up + ratio bar + `delta`) |
 | `steps` | The narration names ≥3 ordered steps |
@@ -79,7 +83,7 @@ Since v3.2.2 packs 03 / 11 / 12 live in `03_investigative_desk` / `11_stage_glas
 ## 2.5 Recipe table (v3.5, copied from the final gold sample; one recipe per kind of sentence, four things fixed for each)
 
 The gold sample is a 46.5 s talking-head clip (Chinese narration: "我最近把自己做视频动效的这套工具开源了……看看实际用起来到底怎么样。" — "I just open-sourced my motion-graphics toolkit … let's see how it actually works.") finished in pack 06 Neo-Brutalism.
-The same script runs unchanged in any of the 12 packs (from v3.5 every recipe field below works in all 12). Seconds are absolute seconds in the gold sample; **copy the script snippets' shape and swap in your own spoken words**.
+The same script runs unchanged in any of the 16 packs (from v3.5 every recipe field below works in all 16). Seconds are absolute seconds in the gold sample; **copy the script snippets' shape and swap in your own spoken words**.
 Always set for the whole video: `"meta": { "layout": "fill", "cardDetail": "trim", "avatar": { "fullFrame": "inset", "morph": 0.3, "morphStyle": "snap", … } }`, `"theme": { "pip": "circle" }`.
 
 | # | Recipe (kind of sentence) | Avatar mode | Scene type / component | What enters on which word | When it leaves | In the gold sample (seconds · script snippet) |
@@ -109,7 +113,7 @@ Always set for the whole video: `"meta": { "layout": "fill", "cardDetail": "trim
 11. **Missing media stops the export**: → `export_mp4.py` preflight + page media errors → `STATUS FAIL missing-media`, exit 1, no video.
 12. **Full-screen share**: the first sentence uses the cover page (presenter in the side card); the ending uses the outro info page, spoken words only; full screen (B frame) stays within 15%–20% of the video, only for 1–2 short 2–3 s transitions / punchlines, never long stretches. → script level: sentence 1 `cover` + `then`, sentence 4 cue-driven `outro`, `avatarCues` switch to full only twice; measure the full-screen share and each duration frame by frame.
 
-> Rules 1 / 7 describe pack 06; in the other 11 packs each pack has "its own frame / its own transition": from v3.5 every pack's full-screen frame uses its own border, shadow and texture (`--mh-frame-*`), and transitions stay each pack's own.
+> Rules 1 / 7 describe pack 06; in the other 15 packs each pack has "its own frame / its own transition": from v3.5 every pack's full-screen frame uses its own border, shadow and texture (`--mh-frame-*`), and transitions stay each pack's own.
 
 ## 2.7 How the AI works (do this when writing a script)
 
@@ -150,9 +154,9 @@ Always set for the whole video: `"meta": { "layout": "fill", "cardDetail": "trim
 **Talking-head sync fields (all optional; omitted = frame-identical to the original)** — times are always **absolute seconds of the whole video**:
 - `sc.words`: `[["word", start, end], ...]` → word-level highlighted subtitles (generated by `align.py`; do not hand-write).
 - **`cue` on any `data` item (v3.4)**: `"word"` or `["word", nth]` → the element enters on the frame that word is spoken. The cue must match the characters in `words` exactly (numbers as written in words);
-  if not found, the template's default timing is used and a console warning is printed. From v3.5 the recipe components (`cover` / `steps` / `compare` / `stat` / `outro`) read cues in all 12 packs; 06 `checklist` / `timeline` and the kernel `talk` read them too.
+  if not found, the template's default timing is used and a console warning is printed. From v3.5 the recipe components (`cover` / `steps` / `compare` / `stat` / `outro`) read cues in all 16 packs; 06 `checklist` / `timeline` and the kernel `talk` read them too.
 - `sc.avatarCues`: `[[seconds, "card|pip|corner|full"], ...]` → change avatar mode inside a scene.
-- **v3.5 recipe fields (all 12 packs; only active when written — omitted = every pack frame-identical to before)** — use them as in the recipe table, section 2.5:
+- **v3.5 recipe fields (all 16 packs; only active when written — omitted = every pack frame-identical to before)** — use them as in the recipe table, section 2.5:
   - `meta.layout: "fill"` fill layout: side card 520×700 / PiP Ø260; component zone = screen x 80→1260 (side card) or →1500 (PiP), y 150→930;
     `meta.avatar.fullFrame: "inset"` full screen inset in a frame (each pack uses its own border / shadow / texture); `meta.avatar.morph: 0.3` + `morphStyle: "snap"` crisp particle morph; `meta.cardDetail: "trim"` card details.
   - Spotlight: `steps` / `compare` / `outro` with cues highlight the card being spoken (ring + slight zoom) and dim the earlier ones (`"focus": false` to disable).
@@ -168,7 +172,7 @@ Always set for the whole video: `"meta": { "layout": "fill", "cardDetail": "trim
 - `meta.audio`: `"voice.wav"` or `{ "src", "offset", "volume" }` → the voice track, used as master clock. ⚠️ The avatar `<video>` is always muted; voice only comes from `meta.audio`.
 - `meta.avatar.focus` (v3.4): `"50% 30%"` → avatar framing focus; **required for phone-portrait / rotated footage in `full`**, otherwise only the cap and door frame show (default `center top`).
 - `meta.avatar.cuts` (v3.4): rough-cut points (written by `align.py --cuts`) → a cut that lands on a scene change is hidden by it; any other cut gets a 1.0→1.08 punch-in on that frame to hide the jump (`cutZoom` adjustable).
-- `theme.pip` (v3.4): `"circle"` / `"square"` → PiP shape is a skin parameter; omitted = the pack's own (02 / 04 / 06 / 12 square, others round).
+- `theme.pip` (v3.4): `"circle"` / `"square"` → PiP shape is a skin parameter; omitted = the pack's own (02 / 04 / 06 / 12 square, 14 / 15 / 16 rounded square, others round).
 - `meta.transition` (v3.4, pack 06 only for now): `"wipe"` (default: four-colour slab wipe + avatar particles) / `"cut"` (hard cuts; only scenes marked `"chapter": true` keep the wipe).
 - `meta.themeCues`: `[[seconds, "obsidian", "badge"], ...]` → timed skin switches (01–06 only).
 
@@ -223,7 +227,7 @@ python core/tools/serve.py      # keep it running; prints the standard link form
 - Link format is fixed: `http://127.0.0.1:8765/templates/<pack>/index.html?data=../../work/<episode>/<script>.json&theme=<skin>`.
   **Never include `clean=1` or `t=`** (`clean=1` hides the play bar and style switcher — the page looks frozen). Open it yourself first and check the bottom play bar and top-right switcher are there.
 - You may add one line per scene on what it covers, but **never text alone without the link**; also attach the corrections / diff list, dropped hallucinations, and open questions.
-- Mention the same script can switch to the other 11 styles (top-right switcher) and 01–06 can change skin (`?theme=`). **Wait for the user's reply**; after changes, send the link again.
+- Mention the same script can switch to the other 15 styles (top-right switcher) and 01–06 can change skin (`?theme=`). **Wait for the user's reply**; after changes, send the link again.
 
 **⛔ Stop 4 · Before export**: tell the user **duration, resolution, estimated time and output file name**, and run only after they explicitly say "export".
 - Estimated time = duration × factor: avatar from `rough_cut.py` (all-intra 1080p) ~1–1.5×; phone / camera original used directly ~4–6×; 4K original as avatar 5–8×; `--res 4k` ×~2.5 more. `export_mp4.py` prints this estimate too.
@@ -240,7 +244,7 @@ python core/tools/export_mp4.py --template 06_neobrutalism --data ../../work/ep0
 ## 5. Ground rules
 
 - Scripts load via `fetch`, so pages must be opened through `serve.py`, never by double-clicking the HTML.
-- Put new needs into the script or the pack's own `themes.js` / components first. **v3.5, approved by the user, adds `core/cue-kit.js` (recipe components shared by 11 packs, styled by each pack's `--mk-*` variables) and `core/host-kit.js` (fill layout / frame / crisp morph / badge layer / no English in transitions for host pages)**; `talk.js` gains `Badges.registerKinds` (per-pack badge looks) and `outLead`. **v3.4 changed `core/` with the user's approval**: `script-sync.js` (media resolved against the script + missing-media errors, `cue`, avatar focus, cut punch-in, `theme.pip`, `?chrome=0`), new `talk.js` (talk type), `engine.css` (hide English tabs on export, PiP shape), `tools/` (new `rough_cut.py`; guards in `align.py` / `export_mp4.py` / `inspect_frames.py` / `serve.py`). No other `core/` file changed; future `core/` changes still need the user's OK.
+- Put new needs into the script or the pack's own `themes.js` / components first. **v3.5, approved by the user, adds `core/cue-kit.js` (recipe components shared by 15 packs, styled by each pack's `--mk-*` variables) and `core/host-kit.js` (fill layout / frame / crisp morph / badge layer / no English in transitions for host pages)**; `talk.js` gains `Badges.registerKinds` (per-pack badge looks) and `outLead`. **v3.4 changed `core/` with the user's approval**: `script-sync.js` (media resolved against the script + missing-media errors, `cue`, avatar focus, cut punch-in, `theme.pip`, `?chrome=0`), new `talk.js` (talk type), `engine.css` (hide English tabs on export, PiP shape), `tools/` (new `rough_cut.py`; guards in `align.py` / `export_mp4.py` / `inspect_frames.py` / `serve.py`). No other `core/` file changed; future `core/` changes still need the user's OK.
 - Component interface: `create(data, ctx) → { el, layer, avatar, cams, update(localT), w? }`, `ctx = { dur, start, words, cue, cueEnd, clauseEnd }`; `update` must be deterministic. v3.4.1 adds `core/focus.js` (focus) and the `MHEngine.Badges` layer in `talk.js`.
 - Export / inspect add `clean=1&chrome=0` automatically (hide controls, switcher and the top English scene tabs); these parameters are **for tools only**, never in links for the user.
 - Shortcuts: `Space` play / pause · `1`–`9` / `0` jump to scene · `H` hide controls.

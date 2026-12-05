@@ -531,8 +531,8 @@
     }
   }
 
-  // ==================== 01–12 风格一键切换器（预览页右上角，自动携带 ?data= 剧本） ====================
-  // 只在 templates/01_*–12_* 独立预览页挂载：?clean=1（抽帧 / 导出）与 iframe 嵌入（整期串联）一律不挂。
+  // ==================== 01–16 风格一键切换器（预览页右上角，自动携带 ?data= 剧本） ====================
+  // 只在 templates/01_*–16_* 独立预览页挂载：?clean=1（抽帧 / 导出）与 iframe 嵌入（整期串联）一律不挂。
   const PACKS = [
     ['01', '01_industrial_3d', '工业3D', '#FF5A1F'],
     ['02', '02_swiss_print', '瑞士印刷', '#D92323'],
@@ -545,7 +545,11 @@
     ['09', '09_analog_film', '日系胶片', '#E8A838'],
     ['10', '10_retro_crt', '复古 CRT', '#33FF66'],
     ['11', '11_stage_glass', '发布会流光', '#8B7BFF'],
-    ['12', '12_fin_terminal', '金融终端', '#F59E0B']
+    ['12', '12_fin_terminal', '金融终端', '#F59E0B'],
+    ['13', '13_maximalism', '极繁拼盘', '#FF4F8B'],
+    ['14', '14_dopamine', '多巴胺', '#FF3CAC'],
+    ['15', '15_sticker', '贴纸炸弹', '#FFD60A'],
+    ['16', '16_patchwork', '拼布被面', '#E0414F']
   ];
   const SW_ID = 'mh-style-switcher';
   const SW_CSS = `
@@ -614,7 +618,7 @@
 
   function mountStyleSwitcher() {
     const doc = global.document;
-    const m = /\/templates\/((0[1-9]|1[0-2])_[^/]+)\//.exec(global.location.pathname);
+    const m = /\/templates\/((0[1-9]|1[0-6])_[^/]+)\//.exec(global.location.pathname);
     if (!m || doc.getElementById(SW_ID)) return;
     let embedded = true;
     try { embedded = global.self !== global.top; } catch (_) {}
@@ -625,10 +629,10 @@
 
     const st = doc.createElement('style'); st.id = SW_ID + '-css'; st.textContent = SW_CSS; doc.head.appendChild(st);
     const el = doc.createElement('div'); el.id = SW_ID;
-    el.innerHTML = `<div class="mh-sw-btn" role="button" tabindex="0" title="切换风格（01–12），自动携带当前 ?data= 剧本">🎨 <b>${cur[0]}</b> ${cur[2]} <span class="car">▾</span></div>
-<div class="mh-sw-menu"><div class="mh-sw-hd">SWITCH STYLE · 01–12</div>${PACKS.map((p) =>
+    el.innerHTML = `<div class="mh-sw-btn" role="button" tabindex="0" title="切换风格（01–16），自动携带当前 ?data= 剧本">🎨 <b>${cur[0]}</b> ${cur[2]} <span class="car">▾</span></div>
+<div class="mh-sw-menu"><div class="mh-sw-hd">SWITCH STYLE · 01–16</div>${PACKS.map((p) =>
       `<a data-folder="${p[1]}" class="${p[0] === curNo ? 'cur' : ''}" href="../${p[1]}/index.html"><i class="mh-dot" style="background:${p[3]}"></i><b>${p[0]}</b>${p[2]}</a>`).join('')}
-<div class="mh-sw-ft"><a href="../../index.html">← 返回 12 流派总览</a></div></div>`;
+<div class="mh-sw-ft"><a href="../../index.html">← 返回 16 流派总览</a></div></div>`;
     doc.body.appendChild(el);
     const btn = el.querySelector('.mh-sw-btn');
     const setOpen = (on) => el.classList.toggle('open', !!on);

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dopamine 多巴胺 · 组件展厅（风格包 14）</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../core/engine.css" />
+  <style>
+    :root {
+      --db-font-cn: 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      --db-font-num: 'Arial Rounded MT Bold', 'Arial Black', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      --db-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+      --db-bg: #FF4FA3; --db-ink: #2A1650; --db-pink: #FF3CAC; --db-lemon: #FFE14D; --db-sky: #5BC0FF; --db-lime: #7BE87B; --db-orange: #FF8A3D; --db-purple: #A77BFF;
+    }
+    #viewport { background: #FF4FA3; overflow: hidden; font-family: var(--db-font-cn); }
+    #avatar-morph-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 32; pointer-events: none; }
+    #db-frame { position: absolute; inset: 0; z-index: 10; }
+    #db-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #camera-viewport { position: absolute; inset: 0; z-index: 10; overflow: hidden; perspective: 1650px; pointer-events: none; background: transparent; }
+    #db-world { position: absolute; left: 0; top: 0; width: 11200px; height: 1300px; transform-style: preserve-3d; will-change: transform; }
+    #screen-layer { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+    #db-index { position: absolute; left: 44px; top: 30px; z-index: 45; display: flex; gap: 6px; }
+    .db-ix { cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+    #db-prog { position: absolute; z-index: 45; }
+    #db-prog i { position: absolute; left: 0; top: 0; bottom: 0; }
+    #db-trans { position: absolute; inset: 0; z-index: 47; display: none; pointer-events: none; overflow: hidden; }
+    #db-trans .bd { position: absolute; }
+    #db-trans .no { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; white-space: nowrap; z-index: 2; }
+    html.mh-chrome-off #db-index, html.mh-chrome-off #db-trans .no b { display: none; }   /* v3.5 第 8 条：导出 / 抽帧（?chrome=0）不出段号（页头段号 + 转场编号）；预览页照常 */
+    #avatar-silhouette { position: absolute; left: 50%; bottom: 0; height: 80%; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+    #avatar-stage.is-full { border-color: transparent !important; box-shadow: none !important; }
+    #avatar-tag { left: 0 !important; right: 0 !important; bottom: 0 !important; display: flex !important; align-items: center !important; border-radius: 0 !important; backdrop-filter: none !important; }
+    #subtitle-bar { backdrop-filter: none !important; }
+    #subtitle-bar .w.passed { color: inherit !important; }
+    #load-error { position: absolute; left: 80px; top: 200px; z-index: 99; padding: 16px 24px; background: #E0344B; color: #fff; font-size: 28px; font-weight: 700; display: none; }
+    #db-bg { background: radial-gradient(ellipse at 30% 30%, #FF7BBE 0%, var(--db-bg) 50%, #E8358C 100%); }
+    #db-bg .b1 { position: absolute; left: -180px; bottom: -220px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF2A6, #FFE14D 50%, #F2C200); }
+    #db-bg .b2 { position: absolute; right: 520px; top: -260px; width: 520px; height: 520px; border-radius: 160px; background: radial-gradient(circle at 35% 30%, #A9DEFF, #5BC0FF 55%, #2E9AE8); transform: rotate(18deg); }
+    #db-bg .b3 { position: absolute; left: 860px; bottom: -160px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #B8F5B8, #7BE87B 55%, #3DB53D); }
+    #db-bg .b4 { position: absolute; right: -120px; top: 420px; width: 360px; height: 160px; border-radius: 999px; background: radial-gradient(circle at 35% 30%, #FFBE8F, #FF8A3D 55%, #E25F12); }
+    #db-bg .dots { position: absolute; inset: 0; background: radial-gradient(rgba(255,255,255,.35) 3px, transparent 3.5px) 0 0/48px 48px; }
+    .db-ix { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.4); color: var(--db-ink); font-family: var(--db-font-num); font-weight: 900; font-size: 15px; box-shadow: inset 0 3px 0 rgba(255,255,255,.5); }
+    .db-ix.done { background: #fff; }
+    .db-ix.on { background: radial-gradient(circle at 35% 28%, #fff 0, #FFF2A6 20%, #FFE14D 70%); transform: scale(1.3); box-shadow: 0 5px 0 #E8B800; }
+    #db-prog { right: 56px; top: 36px; width: 260px; height: 24px; background: rgba(255,255,255,.35); border-radius: 12px; box-shadow: inset 0 4px 0 rgba(0,0,0,.08); overflow: hidden; }
+    #db-prog i { background: linear-gradient(90deg, #FFE14D, #7BE87B, #5BC0FF); border-radius: 12px; box-shadow: inset 0 5px 0 rgba(255,255,255,.5); }
+    #db-trans .bd { border-radius: 50%; box-shadow: inset 0 30px 0 rgba(255,255,255,.25); }
+    #db-trans .no b { display: block; font-family: var(--db-font-num); font-weight: 900; font-size: 280px; line-height: 1; color: #fff; text-shadow: 0 6px 0 #7A2A9C, 0 12px 0 #7A2A9C, 0 18px 0 #7A2A9C, 0 40px 40px rgba(60,10,80,.35); }
+    #db-trans .no span { display: inline-block; margin-top: 20px; padding: 10px 34px; background: var(--db-lemon); color: var(--db-ink); border-radius: 999px; font-size: 40px; font-weight: 900; box-shadow: 0 8px 0 #E8B800; }
+    #avatar-stage { border-style: solid !important; border-color: #FFFFFF !important; border-radius: 40px !important; background: var(--db-sky) !important; box-shadow: 0 16px 0 #E3D7F2, 0 34px 40px rgba(60,10,80,.3) !important; }
+    #avatar-studio-bg { filter: saturate(1.2) !important; }
+    #avatar-tag { height: 54px; gap: 10px; background: var(--db-lemon) !important; color: var(--db-ink) !important; border: 0 !important; font-family: var(--db-font-cn) !important; font-weight: 900 !important; font-size: 20px !important; letter-spacing: .12em !important; padding: 0 18px !important; }
+    #avatar-tag i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--db-pink); }
+    #subtitle-bar { bottom: 50px !important; background: #fff !important; border: 0 !important; border-radius: 999px !important; box-shadow: inset 0 6px 0 rgba(255,255,255,.7), 0 10px 0 #E3D7F2, 0 22px 28px rgba(60,10,80,.25) !important; padding: 10px 44px 12px !important; color: var(--db-ink) !important; font-family: var(--db-font-cn) !important; font-size: 38px !important; font-weight: 900 !important; }
+    #subtitle-bar .w { color: var(--db-ink); }
+    #subtitle-bar .w.active { color: var(--db-pink) !important; }
+    :root {
+      --mk-ink: var(--db-ink); --mk-paper: #fff; --mk-panel: #fff; --mk-muted: #E3D7F2; --mk-muted-ink: #6E6480;
+      --mk-c1: var(--db-lemon); --mk-on1: var(--db-ink); --mk-c2: var(--db-sky); --mk-on2: var(--db-ink);
+      --mk-c3: var(--db-lime); --mk-on3: var(--db-ink); --mk-c4: var(--db-purple); --mk-on4: #fff;
+      --mk-accent: var(--db-pink); --mk-dark: var(--db-ink); --mk-on-dark: #fff;
+      --mk-bw: 0px; --mk-rad: 32px; --mk-tilt: 0;
+      --mk-sh: 0 10px 0 #E3D7F2, 0 20px 24px rgba(60,10,80,.2); --mk-sh-lg: 0 16px 0 #E3D7F2, 0 34px 40px rgba(60,10,80,.25); --mk-sh-sm: 0 6px 0 #E3D7F2;
+      --mk-font: var(--db-font-cn); --mk-font-num: var(--db-font-num); --mk-tex: none;
+      --mk-board: #fff; --mk-board-tex: radial-gradient(rgba(255,60,172,.15) 3px, transparent 3.5px);
+      --mk-tape: var(--db-lemon); --mk-stamp-fg: var(--db-ink); --mk-stamp-ol: transparent; --mk-sticker-fg: var(--db-ink);
+      --mk-trim: rgba(255,255,255,.5); --mk-trim-c: var(--db-lemon);
+      --mh-frame-bw: 10px; --mh-frame-color: #fff; --mh-frame-shadow: 0 16px 0 #E3D7F2; --mh-frame-radius: 40; --mh-frame-vig: .1;
+    }
+    .mk-zone .mh-focus-ring { inset: -12px; border: 8px solid var(--db-lemon); border-radius: 40px; box-shadow: 0 8px 0 #E8B800; }
+    .mk-stamp { background: var(--db-lime); color: var(--db-ink); border: 0; border-radius: 999px; outline: none; box-shadow: inset 0 6px 0 rgba(255,255,255,.7), 0 10px 0 #3DB53D; }
+    .mk-sticker { border: 0; border-radius: 999px; background: var(--db-lemon); color: var(--db-ink); box-shadow: inset 0 6px 0 rgba(255,255,255,.7), 0 8px 0 #E8B800; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="db-frame">
+      <div id="db-bg"><div class="lv b1"></div><div class="lv b2"></div><div class="lv b3"></div><div class="lv b4"></div><div class="dots"></div></div>
+      <div id="camera-viewport"><div id="db-world"></div></div>
+    </div>
+    <div id="screen-layer"></div>
+    <div id="db-index"></div>
+    <div id="db-prog"><i></i></div>
+
+    <div id="avatar-stage">
+      <img id="avatar-studio-bg" src="assets/studio_bg.png" alt="studio" />
+      <svg id="avatar-silhouette" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet">
+        <circle cx="200" cy="160" r="88" fill="#5A1A7C" opacity=".9" />
+        <path d="M34 520 C44 350 112 280 200 280 C288 280 356 350 366 520 Z" fill="#5A1A7C" opacity=".9" />
+        <text x="200" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="700" fill="#FBF4E4" letter-spacing="4">人像占位</text>
+      </svg>
+      <div id="avatar-tag"><i></i><span id="avatar-tag-tx">YOUR NAME</span></div>
+    </div>
+
+    <canvas id="avatar-morph-canvas" width="1920" height="1080"></canvas>
+    <div id="db-trans"><div class="no"><b>02</b><span></span></div></div>
+    <div id="subtitle-bar"></div>
+    <div id="load-error"></div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play" class="primary">▶ 连播 10 大句型</button>
+    <button id="btn-replay">↺ 重播</button>
+    <input id="scrubber" type="range" min="0" max="50" step="0.01" value="0" />
+    <span id="time-readout">0.00 / 0.00s</span>
+    <span class="hud-sep"></span>
+    <span class="hud-label">H 隐藏控制栏 · 1–9 / 0 切换句型 · 空格播放</span>
+  </div>
+
+  <script src="../../core/vendor/gsap.min.js"></script>
+  <script src="../../core/camera-rig.js"></script>
+  <script src="../../core/avatar-morph-fx.js"></script>
+  <script src="../../core/avatar.js"></script>
+  <script src="../../core/subtitle.js"></script>
+  <script src="../../core/script-sync.js"></script>
+  <script src="../../core/talk.js"></script>
+  <script src="../../core/focus.js"></script>
+  <script src="../../core/cue-kit.js"></script>
+  <script src="../../core/host-kit.js"></script>
+  <script src="components.js"></script>
+  <script>
+    const vp = document.getElementById('viewport');
+    function fit() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      vp.style.transform = `scale(${s})`;
+      vp.style.left = `${(window.innerWidth - 1920 * s) / 2}px`;
+      vp.style.top = `${(window.innerHeight - 1080 * s) / 2}px`;
+    }
+    window.addEventListener('resize', fit); fit();
+
+    const ZONE_GAP = 200, ZONE_Y = 100, SX = 650, SY = 470;
+    // 组件局部安全区 x60–1340 / y100–980 → 屏幕 x≈115–1295（避开人像 1328+）/ y≈100–940（避开字幕）
+    const CAM_DX = 60, CAM_ZOOM = 0.92;
+    const CUR_H = 0.46;
+    const params = new URLSearchParams(location.search);
+    // v3.5：牌子层 14 造型
+    MHEngine.Badges.registerKinds('14', {"stamp": "padding:16px 34px 18px;background:linear-gradient(180deg,#B8F5B8,#7BE87B 60%);color:var(--db-ink);border-radius:999px;box-shadow:inset 0 6px 0 rgba(255,255,255,.7),0 10px 0 #3DB53D;font-family:var(--db-font-cn);font-weight:900;", "sticker": "padding:14px 30px 16px;background:linear-gradient(180deg,#FFF2A6,#FFE14D 60%);color:var(--db-ink);border-radius:999px;box-shadow:inset 0 6px 0 rgba(255,255,255,.7),0 8px 0 #E8B800;font-family:var(--db-font-cn);font-weight:900;", "tag": "padding:12px 30px 14px;background:var(--db-ink);color:#fff;border-radius:999px;font-family:var(--db-font-cn);font-weight:900;", "label": "padding:16px 32px 18px;background:#fff;color:var(--db-ink);border-radius:28px;box-shadow:inset 0 6px 0 rgba(255,255,255,.7),0 10px 0 #E3D7F2,0 22px 26px rgba(60,10,80,.2);font-family:var(--db-font-cn);font-weight:900;", "big": {"pal": ["var(--db-sky)", "var(--db-lemon)", "var(--db-lime)"], "ink": "var(--db-ink)", "shadow": "0 10px 0 rgba(90,26,124,.3)"}, "rot": {"stamp": -6, "sticker": 4, "tag": -2, "label": 0, "big": -3}});
+    MHEngine.CueKit.swatches = [["#FFFFFF", "#FF3CAC", "#2A1650", "#FFE14D"], ["#FFE14D", "#5BC0FF", "#2A1650", "#FF3CAC"], ["#5BC0FF", "#7BE87B", "#2A1650", "#FFFFFF"]];
+    const escH = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    /** 把每段 sub[] 均匀铺成 core/subtitle.js 需要的 WORD_DATA（与 01–12 相同） */
+    function buildWordData(scenes) {
+      const words = [], lines = [];
+      scenes.forEach((sc) => {
+        if (MHEngine.ScriptSync.pushWords(sc, words, lines)) return;
+        const subs = sc.sub || []; if (!subs.length) return;
+        const a0 = sc.start + 0.35, a1 = sc.start + sc.dur - 0.3, slot = (a1 - a0) / subs.length;
+        subs.forEach((line, li) => {
+          const toks = line.match(/[A-Za-z0-9.\-_/@#:+]+|\s+|./g) || [];
+          const real = toks.filter((x) => !/^\s+$/.test(x));
+          const s0 = a0 + li * slot, dt = (slot - 0.25) / Math.max(1, real.length);
+          const a = words.length, sp = [];
+          let k = 0;
+          toks.forEach((tk) => {
+            if (/^\s+$/.test(tk)) { if (words.length > a) sp.push(words.length - 1); return; }
+            words.push([tk, +(s0 + k * dt).toFixed(3), +(s0 + (k + 1) * dt).toFixed(3)]); k++;
+          });
+          if (words.length > a) lines.push({ a, b: words.length - 1, sp });
+        });
+      });
+      return { words, lines };
+    }
+
+    async function boot() {
+      let script;
+      try {
+        const src = params.get('data') || 'demo_data.json';
+        script = await (await fetch(src, { cache: 'no-store' })).json();
+        MHEngine.ScriptSync.resolveMedia(script, src);
+      } catch (e) {
+        const el = document.getElementById('load-error');
+        el.style.display = 'block'; el.textContent = '剧本 JSON 加载失败：请用 python core/tools/serve.py 通过 HTTP 打开本页。';
+        throw e;
+      }
+      const theme = script.theme || {};
+      const root = document.documentElement.style;
+      ["bg", "ink", "pink", "lemon", "sky", "lime", "orange", "purple"].forEach((k) => { if (theme[k]) root.setProperty(`--db-${k}`, theme[k]); });
+      Dopamine.injectCSS();
+      const HK = MHEngine.HostKit.init(script, document.getElementById('avatar-stage'));
+
+      const meta = script.meta || {}, av = meta.avatar || {};
+      if (av.bg) document.getElementById('avatar-studio-bg').src = av.bg;
+      document.getElementById('avatar-tag-tx').textContent = av.tag || (av.video ? '' : 'YOUR NAME');
+      if (av.video && !String(av.tag || '').trim()) document.getElementById('avatar-tag').style.display = 'none';
+      if (av.video) {
+        const v = document.createElement('video');
+        v.id = 'avatar-video'; v.src = av.video; v.muted = true; v.playsInline = true; v.preload = 'auto';
+        document.getElementById('avatar-stage').insertBefore(v, document.getElementById('avatar-tag'));
+        document.getElementById('avatar-silhouette').style.display = 'none';
+      }
+
+      // 组装场景
+      const world = document.getElementById('db-world');
+      const scenes = []; let acc = 0, zoneX = 0;
+      const COVER_AT = HK.coverAt(script.scenes, CUR_H);   // 转场在段边界前 CUR_H 秒开始盖上
+      (script.scenes || []).forEach((sc, i) => {
+        const factory = Dopamine.COMPONENTS[sc.type] || MHEngine.ScriptSync.coreComponent(sc.type);
+        if (!factory) { console.warn('unknown scene type', sc.type); return; }
+        const dur = sc.dur || 6;
+        const ctx = MHEngine.ScriptSync.sceneCtx(sc, acc, dur);
+        ctx.area = HK.area(sc, { CAM_DX, CAM_ZOOM, SX, SY }); ctx.coverAt = COVER_AT[i];
+        const comp = MHEngine.CueKit.create(sc.type, sc.data, ctx) || factory.create(sc.data || {}, ctx);
+        const badges = HK.badges(sc, comp, ctx, document.getElementById('screen-layer'));
+        const zx = zoneX, zy = ZONE_Y; zoneX += (comp.w || 1400) + ZONE_GAP;
+        if (comp.layer === 'screen') { comp.el.style.display = 'none'; document.getElementById('screen-layer').appendChild(comp.el); }
+        else { comp.el.style.left = `${zx}px`; comp.el.style.top = `${zy}px`; world.appendChild(comp.el); }
+        scenes.push({ ...sc, idx: i, start: acc, dur, comp, badges, zx, zy, avatar: sc.avatar || comp.avatar });
+        acc += dur;
+      });
+      const DURATION = acc;
+      world.style.width = `${zoneX + 1400}px`;
+      document.getElementById('scrubber').max = DURATION;
+
+      // 运镜关键帧：段与段之间在转场遮挡下硬切
+      const kfs = [];
+      scenes.forEach((s, i) => {
+        const cams = s.comp.cams && s.comp.cams.length ? s.comp.cams : [{ t: 0, x: 700, y: 500, zoom: 1 }];
+        cams.forEach((c, j) => {
+          let t = s.start + Math.min(c.t, s.dur);
+          if (j === cams.length - 1 && i < scenes.length - 1) t = s.start + s.dur - 0.002;
+          kfs.push({ t, x: s.zx + c.x - CAM_DX, y: s.zy + c.y, zoom: (c.zoom || 1) * CAM_ZOOM, rx: c.rx || 0, ry: c.ry || 0, rz: c.rz || 0, screenX: SX, screenY: SY });
+        });
+      });
+      const camRig = new MHEngine.CameraRig3D(world, { viewW: 1920, viewH: 1080, handheld: 0.5 });
+      camRig.setKeyframes(kfs);
+
+      // 人像形态：card 侧栏画框 / pip 画中画 / corner 小窗 / full（4 种形态全部走 core 点阵粒子散聚转场）
+      const avatar = new MHEngine.AvatarController(HK.presets({
+        card:   { left: 1340, top: 104, width: 530, height: 790, borderRadius: 40, borderWidth: 10, tagOpacity: 1 },
+        pip:    { left: 1556, top: 646, width: 300, height: 300, borderRadius: 150, borderWidth: 10, tagOpacity: 0 },
+        corner: { left: 1404, top: 552, width: 460, height: 340, borderRadius: 36, borderWidth: 10, tagOpacity: 1 }
+      }));
+      const mapAv = (m) => m === 'full' ? 'fullscreen' : (m === 'pip' || m === 'corner' ? m : 'card');
+      const avatarMorph = new MHEngine.AvatarMorphFX(document.getElementById('avatar-morph-canvas'), avatar.presets);
+      const tl = gsap.timeline({ paused: true });
+      const AVSEG = MHEngine.ScriptSync.avatarSegments(scenes);
+      avatar.setImmediate(scenes[0] ? mapAv(scenes[0].avatar) : 'card');
+      if (!HK.scheduleMorphs({ segs: AVSEG, avatar, morph: avatarMorph, tl, mapAv, seed: 141400 })) AVSEG.forEach((s, i) => {
+        if (i === 0) return;
+        const prev = mapAv(AVSEG[i - 1].avatar), cur = mapAv(s.avatar);
+        if (prev !== cur) {
+          avatarMorph.addMorph({ time: s.start + 0.02, duration: 0.5, fromMode: prev, toMode: cur, count: 1000, seed: 141400 + i });
+          avatar.animateOnTimeline(tl, cur, s.start + 0.06, 0.48);
+        }
+      });
+      tl.to({}, { duration: 0.05 }, DURATION);
+
+      const WORD_DATA = buildWordData(scenes);
+      window.WORD_DATA = WORD_DATA;
+      const subtitle = new MHEngine.SubtitleRenderer(document.getElementById('subtitle-bar'), WORD_DATA);
+
+      // 页眉：段号
+      const ixEl = document.getElementById('db-index');
+      scenes.forEach((s, i) => {
+        const tb = document.createElement('div'); tb.className = 'db-ix'; tb.textContent = String(i + 1);
+        tb.addEventListener('click', () => jumpTo(i));
+        ixEl.appendChild(tb); s.tab = tb;
+      });
+
+      // 转场：一圈套一圈的彩虹圆从中间弹开盖满 → 再一圈圈缩回
+      const TR = document.getElementById('db-trans'), trNo = TR.querySelector('.no'), trB = trNo.querySelector('b'), trS = trNo.querySelector('span');
+      const BANDS = (["#A77BFF", "#5BC0FF", "#7BE87B", "#FFE14D", "#FF8A3D", "#FF3CAC"]).map((cfg, i, all) => { const d = document.createElement('div'); d.className = 'bd'; const D = 2500 - i * 380; d.style.cssText = `left:960px;top:540px;width:${D}px;height:${D}px;background:${cfg};`; TR.insertBefore(d, trNo); return d; });
+      const progFill = document.querySelector('#db-prog i');
+      const stageEl = document.getElementById('avatar-stage');
+      const camViewport = document.getElementById('camera-viewport');
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const ease3 = (x) => 1 - Math.pow(1 - x, 3);
+      const easeI = (x) => x * x * x;
+      const EASE_OUT = (x) => 1 - Math.pow(1 - x, 3), EASE_IN = (x) => x * x;
+      const BGL = Array.from(document.querySelectorAll('#db-bg .lv'));
+
+      function updateUI(t) {
+        MHEngine.ScriptSync.renderCues(script, t);
+        tl.time(Math.min(t, DURATION));
+        camRig.render(t);
+        subtitle.render(t);
+        // 背景：活动件慢慢动；进度条
+        BGL.forEach((e, i) => { const q = (t * 0.35 + i * 0.27) % 1; e.style.transform = `translate(${(Math.sin(t * 0.4 + i * 2) * 18).toFixed(1)}px,${(-Math.abs(Math.sin(t * 0.9 + i)) * 22).toFixed(1)}px)${i === 1 ? ' rotate(18deg)' : ''}`; });
+        progFill.style.width = `${(clamp01(t / DURATION) * 100).toFixed(2)}%`;
+
+        let cur = scenes.length - 1;
+        scenes.forEach((s, i) => { if (t >= s.start && t < s.start + s.dur) cur = i; });
+        scenes.forEach((s, i) => {
+          if (Math.abs(i - cur) <= 1) s.comp.update(t - s.start);
+          if (s.comp.layer === 'screen') s.comp.el.style.display = i === cur ? 'block' : 'none';
+          else s.comp.el.style.visibility = i === cur ? 'visible' : 'hidden';   // 只露出当前段，避免画中画形态时看到下一段的边
+          s.tab.classList.toggle('on', i === cur);
+          s.tab.classList.toggle('done', i < cur);
+        });
+        const S = scenes[cur];
+        const AS = MHEngine.ScriptSync.avatarAt(AVSEG, t, S);
+        const isFull = AS.avatar === 'full';
+        stageEl.classList.toggle('is-full', isFull && t >= AS.start + HK.fullDelay(0.2));
+        camViewport.style.opacity = isFull && t >= AS.start + HK.fullDelay(0.15) && t < AS.start + AS.dur ? '0' : '1';
+        HK.updateBadges(scenes, cur, t);
+
+        // 转场：一圈套一圈的彩虹圆从中间弹开盖满 → 再一圈圈缩回
+        let active = -1, b = 0;
+        for (let i = 1; i < scenes.length; i++) { const bb = scenes[i].start; if (t >= bb - CUR_H && t < bb + CUR_H) { active = i; b = bb; } }
+        if (active > 0) {
+          TR.style.display = 'block';
+          BANDS.forEach((d, i) => {
+            const n = BANDS.length, lagIn = i * 0.04, lagOut = (n - 1 - i) * 0.035;
+            const k = t < b ? EASE_OUT(clamp01((t - (b - CUR_H) - lagIn) / (CUR_H - 0.16))) : 1 - EASE_IN(clamp01((t - b - lagOut) / (CUR_H - 0.16)));
+            d.style.transform = `translate(-50%,-50%) rotate(${(d._r || 0) + (1 - k) * 40}deg) scale(${k.toFixed(4)})`;
+          });
+          const k = clamp01(1 - Math.abs(t - b) / 0.22);
+          trNo.style.opacity = clamp01(k * 1.8).toFixed(3);
+          trNo.style.transform = `translate(-50%,-50%) rotate(0deg) scale(${(0.7 + 0.3 * ease3(clamp01(k * 1.5))).toFixed(3)})`;
+          trB.textContent = String(active + 1).padStart(2, '0');
+          const lb = HK.CHROME_OFF ? HK.label(scenes[active]) : (scenes[active].label || '');
+          trS.textContent = lb; trS.style.display = lb ? '' : 'none';
+          trNo.style.display = HK.CHROME_OFF && !lb ? 'none' : '';   // 导出时段号不出；没写 label 整块不出，不留空牌子（同 06 / 02 / 11）
+        } else { TR.style.display = 'none'; }
+
+        stageEl.style.opacity = avatarMorph.render(t).toFixed(3);
+        HK.frame(t, stageEl, avatarMorph);
+        document.getElementById('scrubber').value = t.toFixed(2);
+        document.getElementById('time-readout').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s · ${String(cur + 1).padStart(2, '0')} ${S.type}`;
+      }
+
+      let playing = false, t0 = 0, tStart = 0, cur = 0, raf = null;
+      const vid = document.getElementById('avatar-video');
+      const CLOCK = MHEngine.ScriptSync.mediaClock({ meta, duration: DURATION, video: vid, scenes });
+      function seek(t) {
+        cur = Math.max(0, Math.min(DURATION, t)); updateUI(cur);
+        scenes.forEach((s) => { const m = s.comp.media; if (m && m.tagName === 'VIDEO') { try { m.currentTime = Math.max(0, cur - s.start - 0.3) % (m.duration || 1e9); } catch (_) {} } });
+        CLOCK.seek(cur);
+        if (playing) { t0 = performance.now(); tStart = cur; }
+      }
+      function loop() {
+        if (!playing) return;
+        const t = CLOCK.now(tStart + (performance.now() - t0) / 1000); CLOCK.follow(t);
+        if (t >= DURATION) { pause(); seek(DURATION); return; }
+        cur = t; updateUI(t); raf = requestAnimationFrame(loop);
+      }
+      function play() { if (cur >= DURATION - 0.05) cur = 0; playing = true; t0 = performance.now(); tStart = cur; CLOCK.play(cur); scenes.forEach((s) => s.comp.media && s.comp.media.play && s.comp.media.play().catch(() => {})); document.getElementById('btn-play').textContent = '⏸ 暂停'; raf = requestAnimationFrame(loop); }
+      function pause() { playing = false; cancelAnimationFrame(raf); CLOCK.pause(); scenes.forEach((s) => s.comp.media && s.comp.media.pause && s.comp.media.pause()); document.getElementById('btn-play').textContent = '▶ 连播 10 大句型'; }
+      function jumpTo(i) { seek(scenes[i].start + 0.45); }
+
+      document.getElementById('btn-play').addEventListener('click', () => playing ? pause() : play());
+      document.getElementById('btn-replay').addEventListener('click', () => { seek(0); play(); });
+      document.getElementById('scrubber').addEventListener('input', (e) => { pause(); seek(parseFloat(e.target.value)); });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'h' || e.key === 'H') document.getElementById('hud').classList.toggle('hidden');
+        else if (/^[0-9]$/.test(e.key)) { const k = e.key === '0' ? 9 : +e.key - 1; if (scenes[k]) jumpTo(k); }
+      });
+
+      window.__MH_ENGINE__ = { duration: DURATION, seek, play, pause, time: () => cur, isPlaying: () => playing, scenes: scenes.map((s) => ({ type: s.type, start: s.start, dur: s.dur })) };
+      if (params.get('clean') === '1') document.getElementById('hud').classList.add('hidden');
+      seek(params.has('t') ? parseFloat(params.get('t')) : 0);
+    }
+    boot();
+  </script>
+</body>
+</html>

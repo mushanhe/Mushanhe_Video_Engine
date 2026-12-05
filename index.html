@@ -254,6 +254,82 @@
     .fin .stk { top: -22px; right: 10px; background: #EF4444; color: #fff; }
     .pack.fin:hover { transform: translateY(-4px); border-color: #F59E0B; }
 
+    /* ===================== 13–16 四套新流派 ===================== */
+    /* 13 极繁拼盘 · 奶油底图案叠图案 + 墨黑描边 */
+    .pack.mx {
+      background: #FFF6E6; color: #161320; border: 4px solid #161320; border-radius: 6px;
+      box-shadow: 8px 8px 0 #FF4F8B, 8px 8px 0 4px #161320;
+      background-image:
+        radial-gradient(rgba(139,92,246,.16) 2.2px, transparent 2.6px),
+        repeating-linear-gradient(135deg, rgba(61,214,176,.09) 0 10px, transparent 10px 20px);
+      background-size: 18px 18px, 100% 100%;
+    }
+    .mx .thumb { border: 4px solid #161320; }
+    .mx .no { color: #FF4F8B; -webkit-text-stroke: 2px #161320; text-shadow: 4px 4px 0 #FFC93C; }
+    .mx .en { color: #2D4BFF; }
+    .mx ul li::before { content: '✿ '; color: #FF4F8B; }
+    .mx .go { background: #2D4BFF; color: #fff; border: 3px solid #161320; box-shadow: 4px 4px 0 #161320; }
+    .mx .stk { background: #FFC93C; color: #161320; border: 3px solid #161320; border-radius: 50%; width: 58px; height: 58px; display: grid; place-items: center; padding: 0; transform: rotate(-8deg); }
+    .pack.mx:hover { transform: translate(-3px, -3px) rotate(-.3deg); }
+
+    /* 14 多巴胺 · 撞色大色块 + 果冻按钮 */
+    .pack.dp {
+      background: #FFF0F8; color: #2A1650; border: 3px solid #2A1650; border-radius: 28px;
+      box-shadow: 0 10px 0 #A77BFF, 0 10px 0 3px #2A1650, 0 26px 36px -18px rgba(42,22,80,.45);
+      background-image:
+        radial-gradient(circle at 100% 0%, rgba(255,225,77,.55) 0 90px, transparent 91px),
+        radial-gradient(circle at 0% 100%, rgba(91,192,255,.4) 0 110px, transparent 111px),
+        radial-gradient(circle at 100% 100%, rgba(123,232,123,.32) 0 70px, transparent 71px);
+    }
+    .dp .thumb { border: 3px solid #2A1650; border-radius: 18px; }
+    .dp .no { color: #FF3CAC; -webkit-text-stroke: 2px #2A1650; text-shadow: 3px 4px 0 #5BC0FF; }
+    .dp .en { display: inline-block; padding: 4px 10px; background: #2A1650; color: #FFE14D; border-radius: 999px; }
+    .dp ul li::before { content: '✦ '; color: #FF3CAC; }
+    .dp .go { background: linear-gradient(#FFF08A, #FFE14D); color: #2A1650; border: 3px solid #2A1650; border-radius: 999px; box-shadow: 0 5px 0 #2A1650; }
+    .dp .stk { background: linear-gradient(#8FD4FF, #5BC0FF); color: #2A1650; border: 3px solid #2A1650; border-radius: 999px; box-shadow: 0 4px 0 #2A1650; }
+    .dp .dna span.c { border-radius: 999px; }
+    .pack.dp:hover { transform: translateY(-5px) scale(1.01); }
+
+    /* 15 贴纸炸弹 · 压暗贴纸墙 + 厚白边贴纸 */
+    .pack.sb {
+      background: #2A2A35; color: #F4F4F8; border-radius: 4px;
+      box-shadow: 0 18px 36px -16px rgba(0,0,0,.7);
+      background-image:
+        radial-gradient(circle at 8% 10%, rgba(255,59,59,.28) 0 22px, transparent 23px),
+        radial-gradient(circle at 92% 6%, rgba(47,128,255,.28) 0 30px, transparent 31px),
+        radial-gradient(circle at 4% 62%, rgba(35,209,139,.24) 0 26px, transparent 27px),
+        radial-gradient(circle at 96% 54%, rgba(255,93,177,.24) 0 20px, transparent 21px),
+        radial-gradient(circle at 14% 96%, rgba(255,138,0,.26) 0 28px, transparent 29px),
+        radial-gradient(circle at 88% 94%, rgba(155,92,255,.26) 0 24px, transparent 25px);
+    }
+    .sb .thumb { border: 8px solid #FFFFFF; border-radius: 10px; box-shadow: 0 10px 22px rgba(0,0,0,.45); transform: rotate(-1deg); }
+    .sb .no { color: #FFD60A; }
+    .sb .en { color: #FF5DB1; }
+    .sb h2 { color: #FFFFFF; }
+    .sb ul { color: #E8E8EE; }
+    .sb ul li::before { content: '● '; color: #23D18B; font-size: 11px; }
+    .sb .go { background: #FFD60A; color: #2A2A35; border: 3px solid #FFFFFF; border-radius: 8px; }
+    .sb .stk { background: #FF3B3B; color: #fff; border: 3px solid #fff; border-radius: 8px; transform: rotate(6deg); }
+    .pack.sb:hover { transform: translateY(-4px) rotate(.3deg); }
+
+    /* 16 拼布被面 · 米白布块 + 彩色拼布边 + 虚线针脚 */
+    .pack.pq {
+      background: #FFF4E2; color: #3A271E; border: 10px solid transparent; border-radius: 4px;
+      border-image: repeating-linear-gradient(45deg, #E0414F 0 14px, #F2B33D 14px 28px, #8DB580 28px 42px, #3E6CB0 42px 56px, #F4A6B8 56px 70px, #2BA3A0 70px 84px) 10;
+      outline: 2px dashed rgba(107,74,58,.7); outline-offset: -18px;
+      box-shadow: 0 18px 34px -16px rgba(60,40,25,.5);
+      background-image: linear-gradient(rgba(224,65,79,.07) 50%, transparent 50%), linear-gradient(90deg, rgba(224,65,79,.07) 50%, transparent 50%);
+      background-size: 16px 16px;
+    }
+    .pq .thumb { border: 2px dashed #6B4A3A; padding: 4px; background: #FFFFFF; }
+    .pq .no { color: #E0414F; }
+    .pq .en { color: #3E6CB0; }
+    .pq h2 { color: #6B4A3A; }
+    .pq ul li::before { content: '✚ '; color: #2BA3A0; }
+    .pq .go { background: #3E6CB0; color: #FFF4E2; border: 2px dashed #FFF4E2; outline: 3px solid #3E6CB0; }
+    .pq .stk { background: #F2B33D; color: #6B4A3A; border-radius: 50%; width: 54px; height: 54px; display: grid; place-items: center; padding: 0; box-shadow: inset 0 0 0 3px rgba(107,74,58,.35); }
+    .pack.pq:hover { transform: translateY(-4px) rotate(-.3deg); }
+
     section.how { margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
     .how div { padding: 18px 20px; background: #fff; border: 2px solid var(--ink); }
     .how b { display: block; font: 900 13px/1 var(--mono); letter-spacing: .14em; margin-bottom: 10px; }
@@ -265,11 +341,11 @@
 <body>
   <div class="wrap">
     <header>
-      <span class="tag">MUSHANHE VIDEO ENGINE · v3.5 · 12 FLAGSHIP PACKS</span>
-      <h1>一份 JSON，<br />十二套电影级口播画风。</h1>
-      <p>1 套 <b>core/</b> 通用内核 + 统一 <b>{ meta, theme, scenes }</b> 剧本标准。同一份剧本，在 <b>12 大旗舰流派 · 30 套开箱皮肤</b>（01–06 各 4 色实时换肤 + 07–12 六大新流派）之间一键切换，文案一个字不用改。点 01–06 卡片上的色点，直接进入对应皮肤。</p>
+      <span class="tag">MUSHANHE VIDEO ENGINE · v3.5 · 16 FLAGSHIP PACKS</span>
+      <h1>一份 JSON，<br />十六套电影级口播画风。</h1>
+      <p>1 套 <b>core/</b> 通用内核 + 统一 <b>{ meta, theme, scenes }</b> 剧本标准。同一份剧本，在 <b>16 大旗舰流派 · 34 套开箱皮肤</b>（01–06 各 4 色实时换肤 + 07–16 各 1 套）之间一键切换，文案一个字不用改。点 01–06 卡片上的色点，直接进入对应皮肤。</p>
       <div class="chips">
-        <span>12 大旗舰流派</span><span>30 套开箱皮肤</span><span>AI Agent Skill</span><span>10 大万能句型</span><span>4 种人像粒子变形</span><span>3D 摄影机运镜</span><span>逐字高亮字幕</span><span>任意时间点 seek 还原</span>
+        <span>16 大旗舰流派</span><span>34 套开箱皮肤</span><span>AI Agent Skill</span><span>10 大万能句型</span><span>4 种人像粒子变形</span><span>3D 摄影机运镜</span><span>逐字高亮字幕</span><span>任意时间点 seek 还原</span>
       </div>
     </header>
 
@@ -508,11 +584,91 @@
         </div>
         <div class="foot"><a class="go" href="templates/12_fin_terminal/index.html"><span>进入展厅 →</span></a></div>
       </article>
+
+      <article class="pack mx">
+        <span class="stk new">NEW!</span>
+        <img class="thumb" src="docs/preview_maximalism.png" alt="13 极繁拼盘预览" loading="lazy" />
+        <div class="head"><div class="no">13</div><div class="en">MAXIMALISM</div></div>
+        <h2>极繁拼盘</h2>
+        <ul>
+          <li>条纹 / 波点 / 棋盘 / 波浪 · 图案叠图案</li>
+          <li>6 色色板 + 墨黑描边 · 标题逐字色块砸下</li>
+          <li>花朵勋章 · 波浪边印章 · 8 条图案长条盖满转场</li>
+        </ul>
+        <div class="dna">
+          <span class="sk-tag">流派色板</span>
+          <span class="c"><i style="background:#FFF6E6"></i>奶油</span>
+          <span class="c"><i style="background:#FF4F8B"></i>粉</span>
+          <span class="c"><i style="background:#FFC93C"></i>太阳黄</span>
+          <span class="c"><i style="background:#2D4BFF"></i>钴蓝</span>
+        </div>
+        <div class="foot"><a class="go" href="templates/13_maximalism/index.html"><span>进入展厅 →</span></a></div>
+      </article>
+
+      <article class="pack dp">
+        <span class="stk new">NEW!</span>
+        <img class="thumb" src="docs/preview_dopamine.png" alt="14 多巴胺预览" loading="lazy" />
+        <div class="head"><div class="no">14</div><div class="en">DOPAMINE</div></div>
+        <h2>多巴胺</h2>
+        <ul>
+          <li>热粉 / 柠檬黄 / 天蓝 高饱和撞色大色块</li>
+          <li>圆鼓鼓果冻按钮面板 · 上亮下暗 + 厚同色底边</li>
+          <li>泡泡球 / 四角星 / 爱心弹跳 · 彩虹圆弹开转场</li>
+        </ul>
+        <div class="dna">
+          <span class="sk-tag">流派色板</span>
+          <span class="c"><i style="background:#FF4FA3"></i>热粉</span>
+          <span class="c"><i style="background:#FFE14D"></i>柠檬</span>
+          <span class="c"><i style="background:#5BC0FF"></i>天蓝</span>
+          <span class="c"><i style="background:#2A1650"></i>墨紫</span>
+        </div>
+        <div class="foot"><a class="go" href="templates/14_dopamine/index.html"><span>进入展厅 →</span></a></div>
+      </article>
+
+      <article class="pack sb">
+        <span class="stk new">NEW!</span>
+        <img class="thumb" src="docs/preview_sticker.png" alt="15 贴纸炸弹预览" loading="lazy" />
+        <div class="head"><div class="no">15</div><div class="en">STICKER BOMB</div></div>
+        <h2>贴纸炸弹</h2>
+        <ul>
+          <li>满墙彩色贴纸铺底（压暗）· 内容是新贴的大贴纸</li>
+          <li>厚白边 · 右下角翘起</li>
+          <li>斜着飞来贴上 · 翘角慢慢压平</li>
+        </ul>
+        <div class="dna">
+          <span class="sk-tag">流派色板</span>
+          <span class="c"><i style="background:#2A2A35"></i>墙</span>
+          <span class="c"><i style="background:#FF3B3B"></i>红</span>
+          <span class="c"><i style="background:#FFD60A"></i>黄</span>
+          <span class="c"><i style="background:#2F80FF"></i>蓝</span>
+        </div>
+        <div class="foot"><a class="go" href="templates/15_sticker/index.html"><span>进入展厅 →</span></a></div>
+      </article>
+
+      <article class="pack pq">
+        <span class="stk new">NEW!</span>
+        <img class="thumb" src="docs/preview_patchwork.png" alt="16 拼布被面预览" loading="lazy" />
+        <div class="head"><div class="no">16</div><div class="en">PATCHWORK QUILT</div></div>
+        <h2>拼布被面</h2>
+        <ul>
+          <li>格子布 / 波点 / 条纹 / 小花布块拼成被面 + 虚线针脚</li>
+          <li>缝上去的布贴 · 纽扣 / 线轴 / 别针点缀</li>
+          <li>像布一样从中间抖开 · 一针针缝出十字打勾</li>
+        </ul>
+        <div class="dna">
+          <span class="sk-tag">流派色板</span>
+          <span class="c"><i style="background:#E0414F"></i>红</span>
+          <span class="c"><i style="background:#F2B33D"></i>黄</span>
+          <span class="c"><i style="background:#3E6CB0"></i>牛仔蓝</span>
+          <span class="c"><i style="background:#FFF4E2"></i>米白</span>
+        </div>
+        <div class="foot"><a class="go" href="templates/16_patchwork/index.html"><span>进入展厅 →</span></a></div>
+      </article>
     </div>
 
     <section class="how">
       <div><b>01 · 播放</b><p>展厅里按 <code>空格</code> 连播，<code>1</code>–<code>9</code> / <code>0</code> 跳段，<code>H</code> 隐藏控制栏。</p></div>
-      <div><b>02 · 换剧本</b><p>复制任意 <code>demo_data.json</code> 改文案，用 <code>?data=my_script.json</code> 加载，12 套通用。</p></div>
+      <div><b>02 · 换剧本</b><p>复制任意 <code>demo_data.json</code> 改文案，用 <code>?data=my_script.json</code> 加载，16 套通用。</p></div>
       <div><b>03 · 换肤</b><p>01–06 展厅右上角胶囊点一下即换，或加 <code>?theme=obsidian</code>；剧本里写 <code>"theme": { "preset": "…" }</code> 也行。</p></div>
       <div><b>04 · 验货</b><p><code>python core/tools/inspect_frames.py --template 05_pro_nle --times 3,9.5 --out preview_frames</code></p></div>
       <div><b>05 · 让 AI 出片</b><p>把仓库交给 Claude Code / Antigravity / Cursor，按根目录 <code>SKILL.md</code> 直接说人话：“把这段稿子做成黑曜石工业风”。</p></div>

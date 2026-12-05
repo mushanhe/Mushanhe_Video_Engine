@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patchwork 拼布被面 · 组件展厅（风格包 16）</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../core/engine.css" />
+  <style>
+    :root {
+      --pq-font-cn: 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      --pq-font-num: 'Arial Black', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      --pq-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+      --pq-bg: #6B4A3A;
+    }
+    #viewport { background: #6B4A3A; overflow: hidden; font-family: var(--pq-font-cn); }
+    #avatar-morph-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 32; pointer-events: none; }
+    #pq-frame { position: absolute; inset: 0; z-index: 10; }
+    #pq-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #camera-viewport { position: absolute; inset: 0; z-index: 10; overflow: hidden; perspective: 1650px; pointer-events: none; background: transparent; }
+    #pq-world { position: absolute; left: 0; top: 0; width: 11200px; height: 1300px; transform-style: preserve-3d; will-change: transform; }
+    #screen-layer { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+    #pq-index { position: absolute; left: 44px; top: 30px; z-index: 45; display: flex; gap: 6px; }
+    .pq-ix { cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+    #pq-prog { position: absolute; z-index: 45; }
+    #pq-prog i { position: absolute; left: 0; top: 0; bottom: 0; }
+    #pq-trans { position: absolute; inset: 0; z-index: 47; display: none; pointer-events: none; overflow: hidden; }
+    #pq-trans .bd { position: absolute; }
+    #pq-trans .no { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; white-space: nowrap; z-index: 2; }
+    html.mh-chrome-off #pq-index, html.mh-chrome-off #pq-trans .no b { display: none; }   /* v3.5 第 8 条：导出 / 抽帧（?chrome=0）不出段号（页头段号 + 转场编号）；预览页照常 */
+    #avatar-silhouette { position: absolute; left: 50%; bottom: 0; height: 80%; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+    #avatar-stage.is-full { border-color: transparent !important; box-shadow: none !important; }
+    #avatar-tag { left: 0 !important; right: 0 !important; bottom: 0 !important; display: flex !important; align-items: center !important; border-radius: 0 !important; backdrop-filter: none !important; }
+    #subtitle-bar { backdrop-filter: none !important; }
+    #subtitle-bar .w.passed { color: inherit !important; }
+    #load-error { position: absolute; left: 80px; top: 200px; z-index: 99; padding: 16px 24px; background: #E0344B; color: #fff; font-size: 28px; font-weight: 700; display: none; }
+    #pq-bg { background: #6B4A3A; }
+    #pq-bg .q { position: absolute; left: -20px; top: -20px; width: 1960px; height: 1140px; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(7, 1fr); gap: 0; }
+    #pq-bg .q i { display: block; position: relative; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+    #pq-bg .q i::after { content: ''; position: absolute; inset: 6px; border: 2px dashed rgba(255,244,226,.55); }
+    #pq-bg .dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 45% 45%, rgba(60,36,24,.38) 0%, rgba(40,22,14,.6) 100%); }
+    .pq-ix { width: 38px; height: 38px; border-radius: 50%; background: #FFF4E2; color: #3A2418; font-family: var(--pq-font-num); font-weight: 900; font-size: 15px; box-shadow: inset 0 0 0 4px #FFF4E2, inset 0 0 0 6px rgba(58,36,24,.3), 0 4px 6px rgba(0,0,0,.35); }
+    .pq-ix.done { background: #8DB580; box-shadow: inset 0 0 0 4px #8DB580, inset 0 0 0 6px rgba(255,244,226,.6); }
+    .pq-ix.on { background: #E0414F; color: #FFF4E2; transform: scale(1.25); box-shadow: inset 0 0 0 4px #E0414F, inset 0 0 0 6px rgba(255,244,226,.7); }
+    #pq-prog { right: 56px; top: 36px; width: 260px; height: 26px; background: #FFF4E2; border-radius: 4px; box-shadow: 0 5px 8px rgba(0,0,0,.35); overflow: hidden; }
+    #pq-prog i { background: repeating-linear-gradient(45deg, #E0414F 0 8px, #F2B33D 8px 16px); }
+    #pq-trans .bd { box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); }
+    #pq-trans .bd::after { content: ''; position: absolute; inset: 7px; border: 2px dashed rgba(255,244,226,.6); }
+    #pq-trans .no b { display: block; font-family: var(--pq-font-num); font-weight: 900; font-size: 250px; line-height: 1; color: #FFF4E2; background: #E0414F; padding: 20px 50px 30px; border-radius: 18px; box-shadow: inset 0 0 0 16px #E0414F, inset 0 0 0 20px rgba(255,244,226,.7), 0 30px 50px rgba(0,0,0,.45); }
+    #pq-trans .no span { display: inline-block; margin-top: 22px; padding: 8px 30px; background: #F2B33D; color: #3A2418; font-size: 40px; font-weight: 900; border-radius: 6px; }
+    #avatar-stage { border-style: solid !important; border-color: #FFF4E2 !important; border-radius: 16px !important; background: #3E6CB0 !important; box-shadow: 0 0 0 4px rgba(58,36,24,.4), 0 18px 30px rgba(0,0,0,.5) !important; }
+    #avatar-studio-bg { filter: saturate(1.1) !important; }
+    #avatar-tag { height: 54px; gap: 10px; background: #F2B33D !important; color: #3A2418 !important; border: 0 !important; border-top: 3px dashed rgba(58,36,24,.5) !important; font-family: var(--pq-font-cn) !important; font-weight: 900 !important; font-size: 20px !important; letter-spacing: .12em !important; padding: 0 18px !important; }
+    #avatar-tag i { display: block; width: 20px; height: 20px; border-radius: 50%; background: #E0414F; box-shadow: inset 0 0 0 3px rgba(255,244,226,.6); }
+    #subtitle-bar { bottom: 50px !important; background: #FFF4E2 !important; border: 0 !important; border-radius: 8px !important; box-shadow: inset 0 0 0 7px #FFF4E2, inset 0 0 0 10px rgba(224,65,79,.45), 0 14px 22px rgba(0,0,0,.45) !important; padding: 12px 44px 14px !important; color: #3A2418 !important; font-family: var(--pq-font-cn) !important; font-size: 38px !important; font-weight: 900 !important; }
+    #subtitle-bar .w { color: #3A2418; }
+    #subtitle-bar .w.active { color: #E0414F !important; }
+    :root {
+      --mk-ink: #3A2418; --mk-paper: #FFF4E2; --mk-panel: #FFF4E2; --mk-muted: #CFC5B4; --mk-muted-ink: #7A6E5E;
+      --mk-c1: #F2B33D; --mk-on1: #3A2418; --mk-c2: #E0414F; --mk-on2: #FFF4E2; --mk-c3: #3E6CB0; --mk-on3: #FFF4E2; --mk-c4: #8DB580; --mk-on4: #2A3A22;
+      --mk-accent: #E0414F; --mk-dark: #2D4F86; --mk-on-dark: #FFF4E2;
+      --mk-bw: 0px; --mk-rad: 12px; --mk-tilt: 0;
+      --mk-sh: 0 12px 20px rgba(40,20,10,.35); --mk-sh-lg: 0 18px 28px rgba(40,20,10,.45); --mk-sh-sm: 0 6px 10px rgba(40,20,10,.3);
+      --mk-font: var(--pq-font-cn); --mk-font-num: var(--pq-font-num); --mk-tex: none;
+      --mk-board: #FFF4E2; --mk-board-tex: none;
+      --mk-tape: #F2B33D; --mk-stamp-fg: #FFF4E2; --mk-stamp-ol: transparent; --mk-sticker-fg: #3A2418;
+      --mk-trim: rgba(255,244,226,.6); --mk-trim-c: #E0414F;
+      --mh-frame-bw: 10px; --mh-frame-color: #FFF4E2; --mh-frame-shadow: 0 18px 30px rgba(0,0,0,.5); --mh-frame-radius: 16; --mh-frame-vig: .25;
+    }
+    .mk-zone .mh-focus-ring { inset: -12px; border: 5px dashed #F2B33D; border-radius: 14px; }
+    .mk-stamp { background: #E0414F; color: #FFF4E2; border: 0; border-radius: 4px; outline: none; box-shadow: inset 0 0 0 6px #E0414F, inset 0 0 0 9px rgba(255,244,226,.6); }
+    .mk-sticker { border: 0; border-radius: 4px; background: #F2B33D; color: #3A2418; box-shadow: inset 0 0 0 5px #F2B33D, inset 0 0 0 8px rgba(58,36,24,.4); }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="pq-frame">
+      <div id="pq-bg"><div class="lv q"><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i><i style="background:radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"></i><i style="background:radial-gradient(circle at 50% 50%,#FFF4E2 0 5px,transparent 6px) 0 0/36px 36px,radial-gradient(circle at 50% 50%,#F4A6B8 0 9px,transparent 10px) 18px 18px/36px 36px,#3E6CB0"></i><i style="background:linear-gradient(90deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,linear-gradient(0deg,#3E6CB088 50%,transparent 50%) 0 0/32px 32px,#FFF4E2"></i><i style="background:repeating-linear-gradient(45deg,#3E6CB0 0 12px,#F4A6B8 12px 24px)"></i><i style="background:#3E6CB0"></i></div><div class="dim"></div></div>
+      <div id="camera-viewport"><div id="pq-world"></div></div>
+    </div>
+    <div id="screen-layer"></div>
+    <div id="pq-index"></div>
+    <div id="pq-prog"><i></i></div>
+
+    <div id="avatar-stage">
+      <img id="avatar-studio-bg" src="assets/studio_bg.png" alt="studio" />
+      <svg id="avatar-silhouette" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet">
+        <circle cx="200" cy="160" r="88" fill="#3A2418" opacity=".9" />
+        <path d="M34 520 C44 350 112 280 200 280 C288 280 356 350 366 520 Z" fill="#3A2418" opacity=".9" />
+        <text x="200" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="700" fill="#FBF4E4" letter-spacing="4">人像占位</text>
+      </svg>
+      <div id="avatar-tag"><i></i><span id="avatar-tag-tx">YOUR NAME</span></div>
+    </div>
+
+    <canvas id="avatar-morph-canvas" width="1920" height="1080"></canvas>
+    <div id="pq-trans"><div class="no"><b>02</b><span></span></div></div>
+    <div id="subtitle-bar"></div>
+    <div id="load-error"></div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play" class="primary">▶ 连播 10 大句型</button>
+    <button id="btn-replay">↺ 重播</button>
+    <input id="scrubber" type="range" min="0" max="50" step="0.01" value="0" />
+    <span id="time-readout">0.00 / 0.00s</span>
+    <span class="hud-sep"></span>
+    <span class="hud-label">H 隐藏控制栏 · 1–9 / 0 切换句型 · 空格播放</span>
+  </div>
+
+  <script src="../../core/vendor/gsap.min.js"></script>
+  <script src="../../core/camera-rig.js"></script>
+  <script src="../../core/avatar-morph-fx.js"></script>
+  <script src="../../core/avatar.js"></script>
+  <script src="../../core/subtitle.js"></script>
+  <script src="../../core/script-sync.js"></script>
+  <script src="../../core/talk.js"></script>
+  <script src="../../core/focus.js"></script>
+  <script src="../../core/cue-kit.js"></script>
+  <script src="../../core/host-kit.js"></script>
+  <script src="components.js"></script>
+  <script>
+    const vp = document.getElementById('viewport');
+    function fit() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      vp.style.transform = `scale(${s})`;
+      vp.style.left = `${(window.innerWidth - 1920 * s) / 2}px`;
+      vp.style.top = `${(window.innerHeight - 1080 * s) / 2}px`;
+    }
+    window.addEventListener('resize', fit); fit();
+
+    const ZONE_GAP = 200, ZONE_Y = 100, SX = 650, SY = 470;
+    // 组件局部安全区 x60–1340 / y100–980 → 屏幕 x≈115–1295（避开人像 1328+）/ y≈100–940（避开字幕）
+    const CAM_DX = 60, CAM_ZOOM = 0.92;
+    const CUR_H = 0.5;
+    const params = new URLSearchParams(location.search);
+    // v3.5：牌子层 16 造型
+    MHEngine.Badges.registerKinds('16', {"stamp": "padding:16px 34px 18px;background:#E0414F;color:#FFF4E2;border-radius:4px;box-shadow:inset 0 0 0 6px #E0414F,inset 0 0 0 9px rgba(255,244,226,.6),0 12px 18px rgba(40,20,10,.4);font-family:var(--pq-font-cn);font-weight:900;", "sticker": "padding:12px 28px 14px;background:#F2B33D;color:#3A2418;border-radius:4px;box-shadow:inset 0 0 0 5px #F2B33D,inset 0 0 0 8px rgba(58,36,24,.4),0 10px 16px rgba(40,20,10,.35);font-family:var(--pq-font-cn);font-weight:900;", "tag": "padding:12px 28px 14px;background:#3E6CB0;color:#FFF4E2;border-radius:4px;box-shadow:inset 0 0 0 5px #3E6CB0,inset 0 0 0 8px rgba(255,244,226,.5);font-family:var(--pq-font-cn);font-weight:900;", "label": "padding:16px 32px 18px;background:#FFF4E2;color:#3A2418;border-radius:10px;box-shadow:inset 0 0 0 7px #FFF4E2,inset 0 0 0 10px rgba(224,65,79,.45),0 14px 22px rgba(40,20,10,.4);font-family:var(--pq-font-cn);font-weight:900;", "big": {"pal": ["#E0414F", "#3E6CB0", "#8DB580"], "ink": "#FFF4E2", "shadow": "0 14px 22px rgba(40,20,10,.4)"}, "rot": {"stamp": -5, "sticker": 4, "tag": -2, "label": 0, "big": -3}});
+    MHEngine.CueKit.swatches = [["#FFF4E2", "#E0414F", "#3A2418", "#F2B33D"], ["#3E6CB0", "#F2B33D", "#FFF4E2", "#F4A6B8"], ["#8DB580", "#E0414F", "#2A3A22", "#FFF4E2"]];
+    const escH = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    /** 把每段 sub[] 均匀铺成 core/subtitle.js 需要的 WORD_DATA（与 01–12 相同） */
+    function buildWordData(scenes) {
+      const words = [], lines = [];
+      scenes.forEach((sc) => {
+        if (MHEngine.ScriptSync.pushWords(sc, words, lines)) return;
+        const subs = sc.sub || []; if (!subs.length) return;
+        const a0 = sc.start + 0.35, a1 = sc.start + sc.dur - 0.3, slot = (a1 - a0) / subs.length;
+        subs.forEach((line, li) => {
+          const toks = line.match(/[A-Za-z0-9.\-_/@#:+]+|\s+|./g) || [];
+          const real = toks.filter((x) => !/^\s+$/.test(x));
+          const s0 = a0 + li * slot, dt = (slot - 0.25) / Math.max(1, real.length);
+          const a = words.length, sp = [];
+          let k = 0;
+          toks.forEach((tk) => {
+            if (/^\s+$/.test(tk)) { if (words.length > a) sp.push(words.length - 1); return; }
+            words.push([tk, +(s0 + k * dt).toFixed(3), +(s0 + (k + 1) * dt).toFixed(3)]); k++;
+          });
+          if (words.length > a) lines.push({ a, b: words.length - 1, sp });
+        });
+      });
+      return { words, lines };
+    }
+
+    async function boot() {
+      let script;
+      try {
+        const src = params.get('data') || 'demo_data.json';
+        script = await (await fetch(src, { cache: 'no-store' })).json();
+        MHEngine.ScriptSync.resolveMedia(script, src);
+      } catch (e) {
+        const el = document.getElementById('load-error');
+        el.style.display = 'block'; el.textContent = '剧本 JSON 加载失败：请用 python core/tools/serve.py 通过 HTTP 打开本页。';
+        throw e;
+      }
+      const theme = script.theme || {};
+      const root = document.documentElement.style;
+      ["bg"].forEach((k) => { if (theme[k]) root.setProperty(`--pq-${k}`, theme[k]); });
+      Patchwork.injectCSS();
+      const HK = MHEngine.HostKit.init(script, document.getElementById('avatar-stage'));
+
+      const meta = script.meta || {}, av = meta.avatar || {};
+      if (av.bg) document.getElementById('avatar-studio-bg').src = av.bg;
+      document.getElementById('avatar-tag-tx').textContent = av.tag || (av.video ? '' : 'YOUR NAME');
+      if (av.video && !String(av.tag || '').trim()) document.getElementById('avatar-tag').style.display = 'none';
+      if (av.video) {
+        const v = document.createElement('video');
+        v.id = 'avatar-video'; v.src = av.video; v.muted = true; v.playsInline = true; v.preload = 'auto';
+        document.getElementById('avatar-stage').insertBefore(v, document.getElementById('avatar-tag'));
+        document.getElementById('avatar-silhouette').style.display = 'none';
+      }
+
+      // 组装场景
+      const world = document.getElementById('pq-world');
+      const scenes = []; let acc = 0, zoneX = 0;
+      const COVER_AT = HK.coverAt(script.scenes, CUR_H);   // 转场在段边界前 CUR_H 秒开始盖上
+      (script.scenes || []).forEach((sc, i) => {
+        const factory = Patchwork.COMPONENTS[sc.type] || MHEngine.ScriptSync.coreComponent(sc.type);
+        if (!factory) { console.warn('unknown scene type', sc.type); return; }
+        const dur = sc.dur || 6;
+        const ctx = MHEngine.ScriptSync.sceneCtx(sc, acc, dur);
+        ctx.area = HK.area(sc, { CAM_DX, CAM_ZOOM, SX, SY }); ctx.coverAt = COVER_AT[i];
+        const comp = MHEngine.CueKit.create(sc.type, sc.data, ctx) || factory.create(sc.data || {}, ctx);
+        const badges = HK.badges(sc, comp, ctx, document.getElementById('screen-layer'));
+        const zx = zoneX, zy = ZONE_Y; zoneX += (comp.w || 1400) + ZONE_GAP;
+        if (comp.layer === 'screen') { comp.el.style.display = 'none'; document.getElementById('screen-layer').appendChild(comp.el); }
+        else { comp.el.style.left = `${zx}px`; comp.el.style.top = `${zy}px`; world.appendChild(comp.el); }
+        scenes.push({ ...sc, idx: i, start: acc, dur, comp, badges, zx, zy, avatar: sc.avatar || comp.avatar });
+        acc += dur;
+      });
+      const DURATION = acc;
+      world.style.width = `${zoneX + 1400}px`;
+      document.getElementById('scrubber').max = DURATION;
+
+      // 运镜关键帧：段与段之间在转场遮挡下硬切
+      const kfs = [];
+      scenes.forEach((s, i) => {
+        const cams = s.comp.cams && s.comp.cams.length ? s.comp.cams : [{ t: 0, x: 700, y: 500, zoom: 1 }];
+        cams.forEach((c, j) => {
+          let t = s.start + Math.min(c.t, s.dur);
+          if (j === cams.length - 1 && i < scenes.length - 1) t = s.start + s.dur - 0.002;
+          kfs.push({ t, x: s.zx + c.x - CAM_DX, y: s.zy + c.y, zoom: (c.zoom || 1) * CAM_ZOOM, rx: c.rx || 0, ry: c.ry || 0, rz: c.rz || 0, screenX: SX, screenY: SY });
+        });
+      });
+      const camRig = new MHEngine.CameraRig3D(world, { viewW: 1920, viewH: 1080, handheld: 0.5 });
+      camRig.setKeyframes(kfs);
+
+      // 人像形态：card 侧栏画框 / pip 画中画 / corner 小窗 / full（4 种形态全部走 core 点阵粒子散聚转场）
+      const avatar = new MHEngine.AvatarController(HK.presets({
+        card:   { left: 1340, top: 104, width: 530, height: 790, borderRadius: 16, borderWidth: 10, tagOpacity: 1 },
+        pip:    { left: 1556, top: 646, width: 300, height: 300, borderRadius: 150, borderWidth: 10, tagOpacity: 0 },
+        corner: { left: 1404, top: 552, width: 460, height: 340, borderRadius: 14, borderWidth: 10, tagOpacity: 1 }
+      }));
+      const mapAv = (m) => m === 'full' ? 'fullscreen' : (m === 'pip' || m === 'corner' ? m : 'card');
+      const avatarMorph = new MHEngine.AvatarMorphFX(document.getElementById('avatar-morph-canvas'), avatar.presets);
+      const tl = gsap.timeline({ paused: true });
+      const AVSEG = MHEngine.ScriptSync.avatarSegments(scenes);
+      avatar.setImmediate(scenes[0] ? mapAv(scenes[0].avatar) : 'card');
+      if (!HK.scheduleMorphs({ segs: AVSEG, avatar, morph: avatarMorph, tl, mapAv, seed: 161600 })) AVSEG.forEach((s, i) => {
+        if (i === 0) return;
+        const prev = mapAv(AVSEG[i - 1].avatar), cur = mapAv(s.avatar);
+        if (prev !== cur) {
+          avatarMorph.addMorph({ time: s.start + 0.02, duration: 0.5, fromMode: prev, toMode: cur, count: 1000, seed: 161600 + i });
+          avatar.animateOnTimeline(tl, cur, s.start + 0.06, 0.48);
+        }
+      });
+      tl.to({}, { duration: 0.05 }, DURATION);
+
+      const WORD_DATA = buildWordData(scenes);
+      window.WORD_DATA = WORD_DATA;
+      const subtitle = new MHEngine.SubtitleRenderer(document.getElementById('subtitle-bar'), WORD_DATA);
+
+      // 页眉：段号
+      const ixEl = document.getElementById('pq-index');
+      scenes.forEach((s, i) => {
+        const tb = document.createElement('div'); tb.className = 'pq-ix'; tb.textContent = String(i + 1);
+        tb.addEventListener('click', () => jumpTo(i));
+        ixEl.appendChild(tb); s.tab = tb;
+      });
+
+      // 转场：一块块花布按斜对角翻出来拼满 → 再一块块翻回去
+      const TR = document.getElementById('pq-trans'), trNo = TR.querySelector('.no'), trB = trNo.querySelector('b'), trS = trNo.querySelector('span');
+      const BANDS = (["radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0", "radial-gradient(#2BA3A0 22%,transparent 25%) 0 0/28px 28px,#F2B33D", "radial-gradient(#FFF4E2 22%,transparent 25%) 0 0/28px 28px,#FFF4E2", "radial-gradient(#E0414F 22%,transparent 25%) 0 0/28px 28px,#F4A6B8", "radial-gradient(#F2B33D 22%,transparent 25%) 0 0/28px 28px,#8DB580", "radial-gradient(#8DB580 22%,transparent 25%) 0 0/28px 28px,#E0414F", "radial-gradient(#3E6CB0 22%,transparent 25%) 0 0/28px 28px,#2BA3A0", "radial-gradient(#F4A6B8 22%,transparent 25%) 0 0/28px 28px,#3E6CB0"]).map((cfg, i, all) => { const d = document.createElement('div'); d.className = 'bd'; const col = i % 12, row = Math.floor(i / 12); d.style.left = `${col * 160}px`; d.style.top = `${row * 160 - 20}px`; d.style.width = '160px'; d.style.height = '160px'; d.style.background = cfg; d._o = (col + row) / 17; TR.insertBefore(d, trNo); return d; });
+      const progFill = document.querySelector('#pq-prog i');
+      const stageEl = document.getElementById('avatar-stage');
+      const camViewport = document.getElementById('camera-viewport');
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const ease3 = (x) => 1 - Math.pow(1 - x, 3);
+      const easeI = (x) => x * x * x;
+      const EASE_OUT = (x) => 1 - Math.pow(1 - x, 3), EASE_IN = (x) => x * x;
+      const BGL = Array.from(document.querySelectorAll('#pq-bg .lv'));
+
+      function updateUI(t) {
+        MHEngine.ScriptSync.renderCues(script, t);
+        tl.time(Math.min(t, DURATION));
+        camRig.render(t);
+        subtitle.render(t);
+        // 背景：活动件慢慢动；进度条
+        BGL.forEach((e) => { e.style.transform = `translate(${(Math.sin(t * 0.1) * 10).toFixed(1)}px,${(Math.cos(t * 0.08) * 8).toFixed(1)}px)`; });
+        progFill.style.width = `${(clamp01(t / DURATION) * 100).toFixed(2)}%`;
+
+        let cur = scenes.length - 1;
+        scenes.forEach((s, i) => { if (t >= s.start && t < s.start + s.dur) cur = i; });
+        scenes.forEach((s, i) => {
+          if (Math.abs(i - cur) <= 1) s.comp.update(t - s.start);
+          if (s.comp.layer === 'screen') s.comp.el.style.display = i === cur ? 'block' : 'none';
+          else s.comp.el.style.visibility = i === cur ? 'visible' : 'hidden';   // 只露出当前段，避免画中画形态时看到下一段的边
+          s.tab.classList.toggle('on', i === cur);
+          s.tab.classList.toggle('done', i < cur);
+        });
+        const S = scenes[cur];
+        const AS = MHEngine.ScriptSync.avatarAt(AVSEG, t, S);
+        const isFull = AS.avatar === 'full';
+        stageEl.classList.toggle('is-full', isFull && t >= AS.start + HK.fullDelay(0.2));
+        camViewport.style.opacity = isFull && t >= AS.start + HK.fullDelay(0.15) && t < AS.start + AS.dur ? '0' : '1';
+        HK.updateBadges(scenes, cur, t);
+
+        // 转场：一块块花布按斜对角翻出来拼满 → 再一块块翻回去
+        let active = -1, b = 0;
+        for (let i = 1; i < scenes.length; i++) { const bb = scenes[i].start; if (t >= bb - CUR_H && t < bb + CUR_H) { active = i; b = bb; } }
+        if (active > 0) {
+          TR.style.display = 'block';
+          BANDS.forEach((d, i) => {
+            const lag = d._o * 0.22;
+            const k = t < b ? EASE_OUT(clamp01((t - (b - CUR_H) - lag) / (CUR_H - 0.24))) : 1 - EASE_IN(clamp01((t - b - lag) / (CUR_H - 0.24)));
+            d.style.transform = `scale(${k.toFixed(4)}) rotate(${((1 - k) * 90).toFixed(1)}deg)`;
+          });
+          const k = clamp01(1 - Math.abs(t - b) / 0.22);
+          trNo.style.opacity = clamp01(k * 1.8).toFixed(3);
+          trNo.style.transform = `translate(-50%,-50%) rotate(-3deg) scale(${(0.7 + 0.3 * ease3(clamp01(k * 1.5))).toFixed(3)})`;
+          trB.textContent = String(active + 1).padStart(2, '0');
+          const lb = HK.CHROME_OFF ? HK.label(scenes[active]) : (scenes[active].label || '');
+          trS.textContent = lb; trS.style.display = lb ? '' : 'none';
+          trNo.style.display = HK.CHROME_OFF && !lb ? 'none' : '';   // 导出时段号不出；没写 label 整块不出，不留空牌子（同 06 / 02 / 11）
+        } else { TR.style.display = 'none'; }
+
+        stageEl.style.opacity = avatarMorph.render(t).toFixed(3);
+        HK.frame(t, stageEl, avatarMorph);
+        document.getElementById('scrubber').value = t.toFixed(2);
+        document.getElementById('time-readout').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s · ${String(cur + 1).padStart(2, '0')} ${S.type}`;
+      }
+
+      let playing = false, t0 = 0, tStart = 0, cur = 0, raf = null;
+      const vid = document.getElementById('avatar-video');
+      const CLOCK = MHEngine.ScriptSync.mediaClock({ meta, duration: DURATION, video: vid, scenes });
+      function seek(t) {
+        cur = Math.max(0, Math.min(DURATION, t)); updateUI(cur);
+        scenes.forEach((s) => { const m = s.comp.media; if (m && m.tagName === 'VIDEO') { try { m.currentTime = Math.max(0, cur - s.start - 0.3) % (m.duration || 1e9); } catch (_) {} } });
+        CLOCK.seek(cur);
+        if (playing) { t0 = performance.now(); tStart = cur; }
+      }
+      function loop() {
+        if (!playing) return;
+        const t = CLOCK.now(tStart + (performance.now() - t0) / 1000); CLOCK.follow(t);
+        if (t >= DURATION) { pause(); seek(DURATION); return; }
+        cur = t; updateUI(t); raf = requestAnimationFrame(loop);
+      }
+      function play() { if (cur >= DURATION - 0.05) cur = 0; playing = true; t0 = performance.now(); tStart = cur; CLOCK.play(cur); scenes.forEach((s) => s.comp.media && s.comp.media.play && s.comp.media.play().catch(() => {})); document.getElementById('btn-play').textContent = '⏸ 暂停'; raf = requestAnimationFrame(loop); }
+      function pause() { playing = false; cancelAnimationFrame(raf); CLOCK.pause(); scenes.forEach((s) => s.comp.media && s.comp.media.pause && s.comp.media.pause()); document.getElementById('btn-play').textContent = '▶ 连播 10 大句型'; }
+      function jumpTo(i) { seek(scenes[i].start + 0.45); }
+
+      document.getElementById('btn-play').addEventListener('click', () => playing ? pause() : play());
+      document.getElementById('btn-replay').addEventListener('click', () => { seek(0); play(); });
+      document.getElementById('scrubber').addEventListener('input', (e) => { pause(); seek(parseFloat(e.target.value)); });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'h' || e.key === 'H') document.getElementById('hud').classList.toggle('hidden');
+        else if (/^[0-9]$/.test(e.key)) { const k = e.key === '0' ? 9 : +e.key - 1; if (scenes[k]) jumpTo(k); }
+      });
+
+      window.__MH_ENGINE__ = { duration: DURATION, seek, play, pause, time: () => cur, isPlaying: () => playing, scenes: scenes.map((s) => ({ type: s.type, start: s.start, dur: s.dur })) };
+      if (params.get('clean') === '1') document.getElementById('hud').classList.add('hidden');
+      seek(params.has('t') ? parseFloat(params.get('t')) : 0);
+    }
+    boot();
+  </script>
+</body>
+</html>

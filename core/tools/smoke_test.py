@@ -1,8 +1,8 @@
 """
-Mushanhe Video Engine — 12 套风格包冒烟回归（抽帧 + 零报错断言 + 可选逐像素基线比对）
+Mushanhe Video Engine — 16 套风格包冒烟回归（抽帧 + 零报错断言 + 可选逐像素基线比对）
 
 用法:
-  # 1. 全量 12 套 × 3 帧，断言每套 ZERO_ERRORS（截图存 --out）
+  # 1. 全量 16 套 × 3 帧，断言每套 ZERO_ERRORS（截图存 --out）
   python core/tools/smoke_test.py --out scratch_verify/smoke
 
   # 2. 先存一份基线（改代码之前跑）
@@ -41,11 +41,12 @@ except Exception:  # pragma: no cover
 
 REPO = Path(__file__).resolve().parents[2]
 
-# 12 套开源风格包（当前目录名）
+# 16 套开源风格包（当前目录名）
 PACKS = [
     "01_industrial_3d", "02_swiss_print", "03_investigative_desk", "04_nodegraph",
     "05_pro_nle", "06_neobrutalism", "07_chalkboard", "08_song_ink",
     "09_analog_film", "10_retro_crt", "11_stage_glass", "12_fin_terminal",
+    "13_maximalism", "14_dopamine", "15_sticker", "16_patchwork",
 ]
 # 历史目录名 → 当前目录名（v3.2.2 去商标化改名）
 RENAMES = {
@@ -171,8 +172,8 @@ def main():
             stream.reconfigure(encoding="utf-8")
         except Exception:
             pass
-    ap = argparse.ArgumentParser(description="12 套风格包冒烟回归：ZERO_ERRORS 断言 + 可选逐像素基线比对")
-    ap.add_argument("--packs", default=",".join(PACKS), help="逗号分隔的包名（新旧目录名皆可），默认全部 12 套")
+    ap = argparse.ArgumentParser(description="16 套风格包冒烟回归：ZERO_ERRORS 断言 + 可选逐像素基线比对")
+    ap.add_argument("--packs", default=",".join(PACKS), help="逗号分隔的包名（新旧目录名皆可），默认全部 16 套")
     ap.add_argument("--times", default="3,17,48", help="抽帧秒数，默认 3,17,48")
     ap.add_argument("--out", default="scratch_verify/smoke", help="截图输出目录（按包名分子目录）")
     ap.add_argument("--baseline", default=None, help="基线目录（结构同 --out）；给了就逐像素比对")

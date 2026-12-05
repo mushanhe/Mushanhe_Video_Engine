@@ -42,7 +42,12 @@
     '09': { bg: 'var(--af-white)', fg: 'var(--af-ink)', bd: '0', bar: 'var(--af-date)', rad: '2px', sh: '0 16px 36px rgba(0,0,0,.32)', font: 'var(--af-font-serif-cn)', w: 900, rot: 1.6 },
     '10': { bg: 'rgba(7,12,8,.9)', fg: 'var(--rc-green)', bd: '2px solid var(--rc-green)', bar: '', rad: '0', sh: '0 0 26px rgba(51,255,102,.35)', font: 'var(--rc-font)', w: 700, ts: '0 0 10px rgba(51,255,102,.65)', pre: '&gt; ' },
     '11': { bg: 'rgba(22,22,30,.55)', fg: 'var(--kg-white)', bd: '1px solid rgba(255,255,255,.24)', bar: 'var(--kg-accent)', rad: '28px', sh: '0 24px 60px rgba(0,0,0,.5)', font: 'var(--kg-font)', w: 800, blur: 18 },
-    '12': { bg: 'var(--bf-navy)', fg: 'var(--bf-amber)', bd: '2px solid var(--bf-amber)', bar: '', rad: '2px', sh: '0 24px 56px rgba(0,0,0,.55)', font: 'var(--bf-font-cn)', w: 800 }
+    '12': { bg: 'var(--bf-navy)', fg: 'var(--bf-amber)', bd: '2px solid var(--bf-amber)', bar: '', rad: '2px', sh: '0 24px 56px rgba(0,0,0,.55)', font: 'var(--bf-font-cn)', w: 800 },
+    // 13–16（2026-12-05 追加）：取各包自己的颜色 / 字体，造型跟各包牌子层同一家族
+    '13': { bg: 'var(--mx-cream)', fg: 'var(--mx-ink)', bd: '5px solid var(--mx-ink)', bar: 'var(--mx-pink)', rad: '22px', sh: '8px 8px 0 var(--mx-cobalt)', font: 'var(--mx-font-cn)', w: 900, rot: 1.5 },
+    '14': { bg: 'linear-gradient(180deg,#FFFFFF,#F3EAFF 70%)', fg: 'var(--db-ink)', bd: '0', bar: '', rad: '32px', sh: 'inset 0 6px 0 rgba(255,255,255,.8),0 10px 0 var(--db-purple),0 24px 30px rgba(60,10,80,.25)', font: 'var(--db-font-cn)', w: 900, rot: 1 },
+    '15': { bg: '#23D18B', fg: '#151515', bd: '8px solid #FFFFFF', bar: '', rad: '18px', sh: '0 12px 20px rgba(0,0,0,.4)', font: 'var(--sb-font-cn)', w: 900, rot: -2 },
+    '16': { bg: '#FFF4E2', fg: '#3A2418', bd: '0', bar: '', rad: '8px', sh: 'inset 0 0 0 6px #FFF4E2,inset 0 0 0 9px rgba(62,108,176,.55),0 14px 22px rgba(40,20,10,.4)', font: 'var(--pq-font-cn)', w: 900, rot: 1 }
   };
   const DEFAULT = { bg: '#FFFFFF', fg: '#111111', bd: '3px solid #111111', bar: '', rad: '8px', sh: '0 18px 40px rgba(0,0,0,.35)', font: "'Noto Sans SC','Microsoft YaHei',sans-serif", w: 900 };
 

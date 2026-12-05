@@ -1,16 +1,16 @@
 <div align="center">
 
-### [🚀 Live Demo (all 12 styles, no download)](https://mushanhe.github.io/Mushanhe_Video_Engine/)
+### [🚀 Live Demo (all 16 styles, no download)](https://mushanhe.github.io/Mushanhe_Video_Engine/)
 
 # Mushanhe Video Engine
 
 [简体中文](README.md) | **English**
 
-**One JSON script drives 12 cinematic styles × 30 ready-made skins.**
+**One JSON script drives 16 cinematic styles × 34 ready-made skins.**
 
-1 shared `core/` kernel · 10 universal talking-head scene types · 4 animated avatar modes with particle morphs · **4 live skins each for 01–06 (24) + 6 new styles 07–12**
+1 shared `core/` kernel · 10 universal talking-head scene types · 4 animated avatar modes with particle morphs · **4 live skins each for 01–06 (24) + 07–16 one each (10)**
 
-`v3.5` · plain HTML / CSS / JS · zero build · seek to any moment and get the exact frame · one-click 01–12 style switcher (top-right) · one-click 1080p / 4K MP4 export · bilingual AI Agent Skill included (`SKILL.md` / `SKILL.en.md`)
+`v3.5` · plain HTML / CSS / JS · zero build · seek to any moment and get the exact frame · one-click 01–16 style switcher (top-right) · one-click 1080p / 4K MP4 export · bilingual AI Agent Skill included (`SKILL.md` / `SKILL.en.md`)
 
 | 01 · 3D Industrial Gallery | 02 · Swiss Print Collage |
 |---|---|
@@ -36,6 +36,14 @@
 |---|---|
 | <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/11_stage_glass/index.html"><img src="docs/preview_stage_glass.png" alt="11 Stage Glass" width="100%" /></a><br />[▶ Open 11 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/11_stage_glass/index.html) | <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/12_fin_terminal/index.html"><img src="docs/preview_fin_terminal.png" alt="12 Finance Data Terminal" width="100%" /></a><br />[▶ Open 12 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/12_fin_terminal/index.html) |
 
+| 13 · Maximalism | 14 · Dopamine |
+|---|---|
+| <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/13_maximalism/index.html"><img src="docs/preview_maximalism.png" alt="13 Maximalism" width="100%" /></a><br />[▶ Open 13 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/13_maximalism/index.html) | <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/14_dopamine/index.html"><img src="docs/preview_dopamine.png" alt="14 Dopamine" width="100%" /></a><br />[▶ Open 14 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/14_dopamine/index.html) |
+
+| 15 · Sticker Bomb | 16 · Patchwork Quilt |
+|---|---|
+| <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/15_sticker/index.html"><img src="docs/preview_sticker.png" alt="15 Sticker Bomb" width="100%" /></a><br />[▶ Open 15 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/15_sticker/index.html) | <a href="https://mushanhe.github.io/Mushanhe_Video_Engine/templates/16_patchwork/index.html"><img src="docs/preview_patchwork.png" alt="16 Patchwork Quilt" width="100%" /></a><br />[▶ Open 16 online 🆕](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/16_patchwork/index.html) |
+
 </div>
 
 ---
@@ -54,24 +62,24 @@ Every frame is rendered deterministically in time: scrub to second 37.4 and you 
 | | |
 |---|---|
 | 🧱 **Shared kernel `core/`** | 6-DoF 3D camera (push / pull / pan / tilt + handheld feel), word-level karaoke subtitles, avatar mode controller, dot-matrix particle scatter/gather transitions, headless frame-inspection script |
-| 📜 **One script standard** | A single `{ meta, theme, scenes }` format works across all 12 style packs; `theme` only changes color variables, `scenes[].data` only holds copy |
+| 📜 **One script standard** | A single `{ meta, theme, scenes }` format works across all 16 style packs; `theme` only changes color variables, `scenes[].data` only holds copy |
 | 🗂 **10 universal scene types** | Cover the most common segment types in knowledge / tech / gadget / tool talking-head videos |
 | 🧑 **4 avatar modes** | `card` side frame · `pip` round/square picture-in-picture · `corner` small corner window · `full` full-screen presenter, with particle scatter/gather transitions between modes |
-| 🎨 **12 flagship styles (v3.0)** | 3D Industrial Gallery · Swiss Print Collage · Investigative Desk · 3D Node Graph · Pro NLE Multitrack Editor · Neo-Brutalism Clash Zine · **Academy Chalkboard · Song-Dynasty Ink · Japanese Film · Retro CRT · Stage Glass · Finance Data Terminal** |
-| 🌗 **30 ready-made skins** | 01–06 each ship 4 light/dark live skins (24), switched with one click on the top-right capsule, or via `?theme=` / script `theme.preset`; 07–12 each have 1 standalone style art direction (6) |
-| 🎛 **One-click 01–12 style switching (v3.2)** | Every preview page has a "🎨 Switch style" capsule in the top-right: jump to any style with one click, **carrying the current `?data=` script** (path auto-rebased) and the current playback time; hides with `H`, never appears during frame inspection / export |
+| 🎨 **16 flagship styles (since v3.0)** | 3D Industrial Gallery · Swiss Print Collage · Investigative Desk · 3D Node Graph · Pro NLE Multitrack Editor · Neo-Brutalism Clash Zine · **Academy Chalkboard · Song-Dynasty Ink · Japanese Film · Retro CRT · Stage Glass · Finance Data Terminal** · **Maximalism · Dopamine · Sticker Bomb · Patchwork Quilt** |
+| 🌗 **34 ready-made skins** | 01–06 each ship 4 light/dark live skins (24), switched with one click on the top-right capsule, or via `?theme=` / script `theme.preset`; 07–16 each have 1 standalone style art direction (10) |
+| 🎛 **One-click 01–16 style switching (v3.2)** | Every preview page has a "🎨 Switch style" capsule in the top-right: jump to any style with one click, **carrying the current `?data=` script** (path auto-rebased) and the current playback time; hides with `H`, never appears during frame inspection / export |
 | 🎬 **One-click MP4 export (v3.2)** | `core/tools/export_mp4.py`: deterministic per-frame headless screenshots → multi-process chunked FFmpeg encoding, 1080p / 4K (2× vector rendering), BT.709 color, voice / BGM mixing |
 | 🎙 **Real word-level timeline (v3.2)** | Optional script fields: `sc.words` word timestamps (subtitles light up at real speaking pace), `sc.avatarCues` avatar changes within a scene, `meta.audio` voice track as master clock, `meta.themeCues` timed skin changes; without these fields output is frame-identical to earlier versions |
 | ✂️ **Rough cut + full-screen talk scene (v3.4)** | `core/tools/rough_cut.py` trims leading/trailing silence and compresses pauses >1 s, outputs an all-intra 1080p avatar (export ~1–1.5× real time) plus a cut list; new kernel scene type `talk` (full-screen presenter + 1–2 keywords popping in as they are spoken); chart elements can enter on a spoken word via `cue`; cuts that do not land on a scene change get an automatic punch-in to hide the jump |
 | 🛑 **Guard rails (v3.4)** | A scene boundary that is not at a sentence end → `align.py` fails with `STATUS FAIL cross-sentence`; missing voice / avatar / any media 404 → export fails with `STATUS FAIL missing-media` instead of a silent video; whisper hallucinations in silence are dropped; media paths resolve against the script file, so switching styles keeps every asset |
 | 🗣 **One-command voice-over alignment (v3.3)** | `core/tools/align.py`: recording / video → same-source per-character `words` + subtitle `sub`, or fill each draft scene's timing and `meta.audio` directly; local faster-whisper, no PyTorch needed |
-| 🤖 **AI Agent Skill** | Root `SKILL.md` (Chinese) / `SKILL.en.md` (English): after reading it, Claude Code / Antigravity / Cursor can recommend the best-fitting of the 12 styles, write the script, inspect frames and deliver a preview |
+| 🤖 **AI Agent Skill** | Root `SKILL.md` (Chinese) / `SKILL.en.md` (English): after reading it, Claude Code / Antigravity / Cursor can recommend the best-fitting of the 16 styles, write the script, inspect frames and deliver a preview |
 
 ### 10 universal scene types
 
 | Type | Talking-head use |
 |---|---|
-| `talk` Talk (v3.4 kernel type) | **Default for small talk / opinions / transitions**: full-screen presenter, 1–2 keywords pop in on the sides as they are spoken (outside the ±240 px centre band); works in all 12 packs |
+| `talk` Talk (v3.4 kernel type) | **Default for small talk / opinions / transitions**: full-screen presenter, 1–2 keywords pop in on the sides as they are spoken (outside the ±240 px centre band); works in all 16 packs |
 | `cover` Cover | Opening title, chapter number |
 | `stat` Big number | Number hooks like "from 3 hours down to 20 minutes", rolling number + ratio bar |
 | `steps` Steps | 3–5 step procedure |
@@ -83,7 +91,7 @@ Every frame is rendered deterministically in time: scrub to second 37.4 and you 
 | `quote` Quote | Full-screen avatar + side quote card: pinned left by default (`"pos": "right"` for right), taking about 40% of the frame width on that side; the engine does not detect faces, so keep the speaker's face in the other 60% when shooting (by default: centered or right of center) |
 | `outro` Outro | Call to action + follow / open-source CTA |
 
-### 12 flagship style packs
+### 16 flagship style packs
 
 | Style pack | Art keywords | Try online |
 |---|---|---|
@@ -99,11 +107,15 @@ Every frame is rendered deterministically in time: scrub to second 37.4 and you 
 | [`templates/10_retro_crt/`](templates/10_retro_crt/) 🆕 | Pure black with green tint · phosphor-green glow + scanlines · double-line ASCII window frames · pixel-block progress bars · typewriter text · CRT window-open flicker | [▶ 10](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/10_retro_crt/index.html) |
 | [`templates/11_stage_glass/`](templates/11_stage_glass/) 🆕 | Pure-black stage · 1px bright-edge liquid frosted-glass Bento · oversized titanium gradient headings · blue-violet-cyan aurora accents · soft depth-of-field entrances | [▶ 11](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/11_stage_glass/index.html) |
 | [`templates/12_fin_terminal/`](templates/12_fin_terminal/) 🆕 | Deep navy terminal panels · amber function keys · monospaced tabular numbers · deterministic candlesticks / sparklines · scrolling ticker · rating badges, green up / red down | [▶ 12](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/12_fin_terminal/index.html) |
+| [`templates/13_maximalism/`](templates/13_maximalism/) 🆕 | Cream base · pattern on pattern (stripes / polka dots / checkerboard / waves) · 6-colour palette + ink-black outlines · title slammed in one colour block per character · flower medals / wavy-edged stamps / stickers everywhere · 8 patterned strips slam down to cover the screen as the transition | [▶ 13](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/13_maximalism/index.html) |
+| [`templates/14_dopamine/`](templates/14_dopamine/) 🆕 | High-saturation colour blocks (hot pink / lemon yellow / sky blue) · puffy "jelly button" panels (light top, dark bottom + thick same-colour bottom edge) · bouncing bubbles / four-point stars / hearts · rainbow concentric-circle pop transition | [▶ 14](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/14_dopamine/index.html) |
+| [`templates/15_sticker/`](templates/15_sticker/) 🆕 | A wall covered in colourful stickers as the (dimmed) backdrop · content as big freshly stuck stickers · thick white borders, peeled bottom-right corner · flying in at an angle, the corner slowly pressed flat | [▶ 15](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/15_sticker/index.html) |
+| [`templates/16_patchwork/`](templates/16_patchwork/) 🆕 | Quilt of gingham / polka-dot / striped / small-floral patches + dashed stitches · sewn-on fabric patches · buttons / spools / safety pins · shaking open like cloth from the middle · check marks sewn stitch by stitch as crosses | [▶ 16](https://mushanhe.github.io/Mushanhe_Video_Engine/templates/16_patchwork/index.html) |
 
 > **v3.2.2 folder renames**: packs 03 / 11 / 12 now use neutral names — `03_investigative_desk` (Investigative Desk) · `11_stage_glass` (Stage Glass) · `12_fin_terminal` (Finance Data Terminal). **Old folder URLs no longer work — please use the new ones** (update bookmarks, links and `?data=` script paths too).
 > Pack 05's skins are renamed `studio_dark` / `color_grade` / `light_silver`; the old skin names in `?theme=`, `theme.preset` and `meta.themeCues` are still mapped to the new ones automatically.
 
-### 30 ready-made skins (v3.0)
+### 34 ready-made skins (since v3.0)
 
 **01–06**: each style pack has its own `themes.js` with 4 built-in skins (the first is the default; opening without parameters looks exactly like v2.0). Every skin was checked with headless frame captures for contrast of text, cards, subtitles and avatar borders (no black text on dark skins, no white text on light skins).
 
@@ -116,6 +128,7 @@ Every frame is rendered deterministically in time: scrub to second 37.4 and you 
 | 05 · Pro NLE Multitrack Editor | `studio_dark` · `color_grade` · `light_silver` · `broadcast` |
 | 06 · Neo-Brutalism Clash Zine | `zine` · `acid` · `pop_pink` · `mono_ink` |
 | 07–12 · six new styles | 1 standalone art direction each (chalkboard / ink / film / CRT / stage glass / finance terminal); fine-tune via color variables in `theme` |
+| 13–16 · four new styles | 1 standalone art direction each (maximalism / dopamine / sticker bomb / patchwork quilt); fine-tune via color variables in `theme` |
 
 Three ways to switch skins on 01–06, highest priority first:
 
@@ -143,7 +156,7 @@ python core/tools/serve.py
 
 Preview shortcuts: `Space` play / pause · `1`–`9` / `0` jump to scene 1–10 · `H` hide controls (the top-right switcher hides too).
 
-Want another style? Click "🎨 Switch style 01–12" in the top-right to jump between all 12; a script loaded via `?data=` comes along automatically. For example, switching to 02 from `01_industrial_3d/index.html?data=my_script.json` opens `02_swiss_print/index.html?data=../01_industrial_3d/my_script.json`.
+Want another style? Click "🎨 Switch style 01–16" in the top-right to jump between all 16; a script loaded via `?data=` comes along automatically. For example, switching to 02 from `01_industrial_3d/index.html?data=my_script.json` opens `02_swiss_print/index.html?data=../01_industrial_3d/my_script.json`.
 
 > Script JSON is loaded with `fetch`, so open pages through the local server above; double-clicking the HTML file shows a load error.
 
@@ -199,7 +212,7 @@ All times are **absolute seconds on the whole-video timeline** (counted from the
 | `theme.pip` (v3.4) | `"circle"` / `"square"` | PiP shape as a skin parameter; omitted = the pack's own |
 | `meta.transition` (v3.4, pack 06 only for now) | `"wipe"` (default) / `"cut"` | `cut`: hard cuts between scenes; only scenes marked `"chapter": true` keep the colour wipe |
 
-> ⚠️ **The avatar `<video>` is muted by default**: none of the 12 templates use the presenter video's own audio track. Supply the voice with `meta.audio` or `--audio` at export, otherwise the final video is silent.
+> ⚠️ **The avatar `<video>` is muted by default**: none of the 16 templates use the presenter video's own audio track. Supply the voice with `meta.audio` or `--audio` at export, otherwise the final video is silent.
 
 For the full fields of every scene type, look at `demo_data.json` in any style pack — all 10 scenes have examples.
 
@@ -255,9 +268,9 @@ python core/tools/align.py --input work/ep01/voice.wav --script work/ep01/script
 
 ## Use it as an AI Agent Skill
 
-[`SKILL.md`](SKILL.md) (Chinese) and [`SKILL.en.md`](SKILL.en.md) (English) in the repo root are a standard Agent Skill: the 12-style + 30-skin index, a 10-scene-type cheat sheet, the script schema, the production workflow (rough cut → align → script → preview → export, with 4 mandatory stops) and the "update check before you start (asks you before updating)" step are all inside. Hand the repo to an AI coding assistant and describe what you want in plain language; it will stop and ask you at the key points.
+[`SKILL.md`](SKILL.md) (Chinese) and [`SKILL.en.md`](SKILL.en.md) (English) in the repo root are a standard Agent Skill: the 16-style + 34-skin index, a 10-scene-type cheat sheet, the script schema, the production workflow (rough cut → align → script → preview → export, with 4 mandatory stops) and the "update check before you start (asks you before updating)" step are all inside. Hand the repo to an AI coding assistant and describe what you want in plain language; it will stop and ask you at the key points.
 
-**v3.5 recipe table**: the Skill now carries 9 sentence recipes copied from the final "gold sample" (opening cover, pain-point cards, input → AI, steps, before / now comparison, big number, closing nameplates + "next" banner, full-screen accent, plain transition sentence). Each fixes the avatar mode, the scene type, which elements enter on which spoken word and when they leave, with the gold sample's timestamps and script snippets; plus 12 whole-video rules (full screen ≤ 20%, on-screen text = spoken words only, …). The AI first writes a "sentence → recipe" table, then fills the recipes with the spoken words — no self-designed visuals, no invented text; the same script works in all 12 styles. See sections 2.5–2.7 of [`SKILL.en.md`](SKILL.en.md) (Chinese: [`SKILL.md`](SKILL.md)).
+**v3.5 recipe table**: the Skill now carries 9 sentence recipes copied from the final "gold sample" (opening cover, pain-point cards, input → AI, steps, before / now comparison, big number, closing nameplates + "next" banner, full-screen accent, plain transition sentence). Each fixes the avatar mode, the scene type, which elements enter on which spoken word and when they leave, with the gold sample's timestamps and script snippets; plus 12 whole-video rules (full screen ≤ 20%, on-screen text = spoken words only, …). The AI first writes a "sentence → recipe" table, then fills the recipes with the spoken words — no self-designed visuals, no invented text; the same script works in all 16 styles. See sections 2.5–2.7 of [`SKILL.en.md`](SKILL.en.md) (Chinese: [`SKILL.md`](SKILL.md)).
 
 **Claude Code**: copy `SKILL.en.md` to `~/.claude/skills/mushanhe-video-engine/SKILL.md` (global) or `.claude/skills/mushanhe-video-engine/SKILL.md` inside the repo (rename it to `SKILL.md` and paste the frontmatter block from the top of the Chinese `SKILL.md` above everything — `SKILL.en.md` itself ships without frontmatter so the two files never register as two Skills with the same name); it is then invoked automatically whenever you ask for a talking-head video. For a one-off, just say "read SKILL.en.md in the repo root first".
 
@@ -273,7 +286,7 @@ Then just ask, for example:
 >
 > This is a reading video about Song-dynasty poetry; pick the style that fits best.
 
-The AI works like this and always waits for your reply at ⛔: ⛔ confirm or recommend a style and skin → ⛔ ask whether to rough-cut the footage (`rough_cut.py`) → write the script (boundaries only at sentence ends, on-screen text only from the narration, `talk` by default) → `align.py` fills in timing and lists corrections → `inspect_frames.py` checks every scene against the narration → ⛔ give you a playable preview link (never with `clean`) and ask what to change → ⛔ report duration and estimated time, export one file with `export_mp4.py` only after you say "export". The same script can switch to any of the other 11 styles at any time, and 01–06 can also switch to their other 3 skins.
+The AI works like this and always waits for your reply at ⛔: ⛔ confirm or recommend a style and skin → ⛔ ask whether to rough-cut the footage (`rough_cut.py`) → write the script (boundaries only at sentence ends, on-screen text only from the narration, `talk` by default) → `align.py` fills in timing and lists corrections → `inspect_frames.py` checks every scene against the narration → ⛔ give you a playable preview link (never with `clean`) and ask what to change → ⛔ report duration and estimated time, export one file with `export_mp4.py` only after you say "export". The same script can switch to any of the other 15 styles at any time, and 01–06 can also switch to their other 3 skins.
 
 ## Headless frame inspection
 
@@ -339,23 +352,23 @@ With an AI coding assistant, step 0 of `SKILL.md` / `SKILL.en.md` checks silentl
 
 ```text
 Mushanhe_Video_Engine/
-├── index.html                 # Index page: 12 style poster cards · skin dots for 01–06
+├── index.html                 # Index page: 16 style poster cards · skin dots for 01–06
 ├── README.en.md               # English README
 ├── SKILL.md                   # AI Agent Skill (Chinese): pick style → write script → inspect → deliver
 ├── SKILL.en.md                # AI Agent Skill (English)
-├── docs/                      # 2×2 preview collages for the 12 style packs (1616×930)
+├── docs/                      # 2×2 preview collages for the 16 style packs (1616×930)
 ├── core/                      # Shared kernel (used by every style pack)
 │   ├── camera-rig.js          # 6-DoF 3D camera
 │   ├── avatar.js              # Avatar mode controller
 │   ├── avatar-morph-fx.js     # Dot-matrix particle scatter/gather transitions
 │   ├── subtitle.js            # Word-level karaoke subtitles
 │   ├── timeline.js            # Word-level timeline
-│   ├── script-sync.js         # Real word timings / voice master clock / timed skins / media resolved against the script / cue / cut punch-in · top-right 01–12 style switcher
+│   ├── script-sync.js         # Real word timings / voice master clock / timed skins / media resolved against the script / cue / cut punch-in · top-right 01–16 style switcher
 │   ├── talk.js                # Kernel scene type talk: full-screen presenter + spoken keywords (v3.4)
 │   ├── engine.css             # 1920×1080 canvas, layers, HUD
 │   ├── …                      # 3D modules, gallery backgrounds, foreground FX, live cursors, foley and other extensions
 │   ├── vendor/                # Third-party libraries: GSAP, CustomEase, three.js
-│   └── tools/                 # serve.py preview server · inspect_frames.py frame inspection · smoke_test.py 12-pack smoke regression · rough_cut.py rough cut · align.py voice-over alignment · export_mp4.py MP4 export · check_update.py update check
+│   └── tools/                 # serve.py preview server · inspect_frames.py frame inspection · smoke_test.py 16-pack smoke regression · rough_cut.py rough cut · align.py voice-over alignment · export_mp4.py MP4 export · check_update.py update check
 └── templates/
     ├── 01_industrial_3d/      # Flagship #1 · 3D Industrial Gallery
     ├── 02_swiss_print/        # Flagship #2 · Swiss Print Collage
@@ -386,7 +399,7 @@ create(data, { dur }) → { el, layer, avatar, cams, update(localT), w? }
 
 - `el`: the component's root node; `layer`: `world` (follows the 3D camera) or `screen` (pinned to the screen).
 - `cams`: camera keyframes for this scene; `update(localT)`: renders at this scene's local time and must be deterministic.
-- Keep data fields identical to the existing 12 flagship packs, so any script can switch seamlessly between all style packs.
+- Keep data fields identical to the existing 16 flagship packs, so any script can switch seamlessly between all style packs.
 
 ## Roadmap
 
@@ -414,11 +427,11 @@ create(data, { dur }) → { el, layer, avatar, cams, update(localT), w? }
 `core/vendor/` bundles the following third-party libraries so everything works offline out of the box (including on networks in mainland China). Their copyright belongs to their respective authors and they are **not covered by this repository's MIT license**; follow their own licenses:
 
 - [GSAP](https://gsap.com) and CustomEase (GreenSock): [GSAP Standard License](https://gsap.com/standard-license) — free and usable commercially, but not an open-source license
-- [three.js](https://threejs.org): MIT License. None of the 12 public templates load it; `core/vendor/three.min.js` is kept for `core/studio-3d.js` (3D studio) and `core/modules-3d.js` (13 parametric 3D modules), which rely on the global `THREE` — include it with a `<script>` tag when your own style pack uses those modules
+- [three.js](https://threejs.org): MIT License. None of the 16 public templates load it; `core/vendor/three.min.js` is kept for `core/studio-3d.js` (3D studio) and `core/modules-3d.js` (13 parametric 3D modules), which rely on the global `THREE` — include it with a `<script>` tag when your own style pack uses those modules
 
 ## License
 
-The original code and assets of this repository (`core/`, all 12 style packs `templates/01_industrial_3d/` ~ `templates/12_fin_terminal/`, including the studio background `studio_bg.png` and the `docs/` preview collages) are released under the [MIT License](LICENSE), © 2026 mushanhe. Third-party libraries in `core/vendor/` are excluded; see the section above.
+The original code and assets of this repository (`core/`, all 16 style packs `templates/01_industrial_3d/` ~ `templates/16_patchwork/`, including the studio background `studio_bg.png` and the `docs/` preview collages) are released under the [MIT License](LICENSE), © 2026 mushanhe. Third-party libraries in `core/vendor/` are excluded; see the section above.
 
 Fonts: the templates ship no font files, only CSS font stacks, so they open instantly offline. Recommended open-source fonts (SIL OFL, free for commercial use): **Noto Sans SC / Source Han Sans**, **Noto Serif SC / Source Han Serif**, **JetBrains Mono** — with them installed, output matches the previews.
 Without them each stack falls back to system fonts (Windows: Microsoft YaHei / SimSun / Consolas; macOS: PingFang / Songti / Menlo; Linux: WenQuanYi / DejaVu): same layout, slightly different glyphs. For commercial releases, make sure the system fonts actually used are licensed for commercial use, or install the open-source fonts above.

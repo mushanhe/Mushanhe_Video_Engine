@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticker Bomb 贴纸炸弹 · 组件展厅（风格包 15）</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../core/engine.css" />
+  <style>
+    :root {
+      --sb-font-cn: 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      --sb-font-num: 'Arial Black', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      --sb-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+      --sb-bg: #2A2A35;
+    }
+    #viewport { background: #2A2A35; overflow: hidden; font-family: var(--sb-font-cn); }
+    #avatar-morph-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 32; pointer-events: none; }
+    #sb-frame { position: absolute; inset: 0; z-index: 10; }
+    #sb-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #camera-viewport { position: absolute; inset: 0; z-index: 10; overflow: hidden; perspective: 1650px; pointer-events: none; background: transparent; }
+    #sb-world { position: absolute; left: 0; top: 0; width: 11200px; height: 1300px; transform-style: preserve-3d; will-change: transform; }
+    #screen-layer { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+    #sb-index { position: absolute; left: 44px; top: 30px; z-index: 45; display: flex; gap: 6px; }
+    .sb-ix { cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+    #sb-prog { position: absolute; z-index: 45; }
+    #sb-prog i { position: absolute; left: 0; top: 0; bottom: 0; }
+    #sb-trans { position: absolute; inset: 0; z-index: 47; display: none; pointer-events: none; overflow: hidden; }
+    #sb-trans .bd { position: absolute; }
+    #sb-trans .no { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; white-space: nowrap; z-index: 2; }
+    html.mh-chrome-off #sb-index, html.mh-chrome-off #sb-trans .no b { display: none; }   /* v3.5 第 8 条：导出 / 抽帧（?chrome=0）不出段号（页头段号 + 转场编号）；预览页照常 */
+    #avatar-silhouette { position: absolute; left: 50%; bottom: 0; height: 80%; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+    #avatar-stage.is-full { border-color: transparent !important; box-shadow: none !important; }
+    #avatar-tag { left: 0 !important; right: 0 !important; bottom: 0 !important; display: flex !important; align-items: center !important; border-radius: 0 !important; backdrop-filter: none !important; }
+    #subtitle-bar { backdrop-filter: none !important; }
+    #subtitle-bar .w.passed { color: inherit !important; }
+    #load-error { position: absolute; left: 80px; top: 200px; z-index: 99; padding: 16px 24px; background: #E0344B; color: #fff; font-size: 28px; font-weight: 700; display: none; }
+    #sb-bg { background: #3A3A48; }
+    #sb-bg .wall { position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; }
+    #sb-bg .dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 45% 45%, rgba(30,30,40,.45) 0%, rgba(20,20,28,.62) 100%); }
+    .sb-ix { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #151515; font-family: var(--sb-font-num); font-weight: 900; font-size: 15px; box-shadow: 0 4px 8px rgba(0,0,0,.35); }
+    .sb-ix.done { background: #23D18B; }
+    .sb-ix.on { background: #FFD60A; transform: scale(1.3) rotate(-10deg); }
+    #sb-prog { right: 56px; top: 34px; width: 260px; height: 30px; background: #fff; border-radius: 10px; box-shadow: 0 6px 10px rgba(0,0,0,.35); overflow: hidden; border: 5px solid #fff; box-sizing: border-box; }
+    #sb-prog i { background: repeating-linear-gradient(90deg, #FF3B3B 0 20px, #FFD60A 20px 40px, #2F80FF 40px 60px); border-radius: 4px; }
+    #sb-trans .bd { border: 22px solid #fff; box-sizing: border-box; box-shadow: 0 30px 50px rgba(0,0,0,.4); }
+    #sb-trans .no b { display: block; font-family: var(--sb-font-num); font-weight: 900; font-size: 260px; line-height: 1; color: #151515; background: #FFD60A; padding: 20px 50px; border: 22px solid #fff; border-radius: 50px; box-shadow: 0 30px 50px rgba(0,0,0,.4); }
+    #sb-trans .no span { display: inline-block; margin-top: 24px; padding: 8px 30px; border-radius: 14px; background: #151515; color: #fff; font-size: 40px; font-weight: 900; border: 8px solid #fff; transform: rotate(-3deg); }
+    #avatar-stage { border-style: solid !important; border-color: #FFFFFF !important; border-radius: 30px !important; background: #2F80FF !important; box-shadow: 0 18px 30px rgba(0,0,0,.45) !important; }
+    #avatar-studio-bg { filter: saturate(1.15) !important; }
+    #avatar-tag { height: 54px; gap: 10px; background: #FFD60A !important; color: #151515 !important; border: 0 !important; font-family: var(--sb-font-cn) !important; font-weight: 900 !important; font-size: 20px !important; letter-spacing: .12em !important; padding: 0 18px !important; }
+    #avatar-tag i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #FF3B3B; box-shadow: 0 0 0 3px #fff; }
+    #subtitle-bar { bottom: 50px !important; background: #fff !important; border: 0 !important; border-radius: 16px !important; box-shadow: 0 14px 22px rgba(0,0,0,.45) !important; padding: 10px 40px 12px !important; color: #151515 !important; font-family: var(--sb-font-cn) !important; font-size: 38px !important; font-weight: 900 !important; }
+    #subtitle-bar .w { color: #151515; }
+    #subtitle-bar .w.active { color: #FF3B3B !important; }
+    :root {
+      --mk-ink: #151515; --mk-paper: #fff; --mk-panel: #fff; --mk-muted: #D6D6D6; --mk-muted-ink: #777;
+      --mk-c1: #FFD60A; --mk-on1: #151515; --mk-c2: #FF3B3B; --mk-on2: #fff; --mk-c3: #2F80FF; --mk-on3: #fff; --mk-c4: #23D18B; --mk-on4: #151515;
+      --mk-accent: #FF3B3B; --mk-dark: #151515; --mk-on-dark: #fff;
+      --mk-bw: 10px; --mk-rad: 24px; --mk-tilt: -1;
+      --mk-sh: 0 12px 20px rgba(0,0,0,.35); --mk-sh-lg: 0 18px 30px rgba(0,0,0,.45); --mk-sh-sm: 0 6px 10px rgba(0,0,0,.3);
+      --mk-font: var(--sb-font-cn); --mk-font-num: var(--sb-font-num); --mk-tex: none;
+      --mk-board: #fff; --mk-board-tex: none;
+      --mk-tape: #FFD60A; --mk-stamp-fg: #fff; --mk-stamp-ol: transparent; --mk-sticker-fg: #151515;
+      --mk-trim: rgba(255,255,255,.4); --mk-trim-c: #FFD60A;
+      --mh-frame-bw: 12px; --mh-frame-color: #fff; --mh-frame-shadow: 0 18px 30px rgba(0,0,0,.45); --mh-frame-radius: 30; --mh-frame-vig: .2;
+    }
+    .mk-zone .mh-focus-ring { inset: -12px; border: 10px solid #FFD60A; border-radius: 30px; }
+    .mk-stamp { background: #2F80FF; color: #fff; border: 10px solid #fff; border-radius: 999px; outline: none; box-shadow: 0 14px 22px rgba(0,0,0,.4); }
+    .mk-sticker { border: 8px solid #fff; border-radius: 16px; background: #FFD60A; color: #151515; box-shadow: 0 10px 16px rgba(0,0,0,.35); }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="sb-frame">
+      <div id="sb-bg"><div class="lv wall"><svg viewBox="0 0 100 100" width="159" height="159" style="position:absolute;left:1268px;top:922px;transform:rotate(-4deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="102" height="102" style="position:absolute;left:91px;top:73px;transform:rotate(-8deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#151515" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="93" height="93" style="position:absolute;left:1648px;top:765px;transform:rotate(-10deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="163" height="163" style="position:absolute;left:1622px;top:86px;transform:rotate(38deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="164" height="164" style="position:absolute;left:1526px;top:795px;transform:rotate(16deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF3B3B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="102" height="102" style="position:absolute;left:-36px;top:919px;transform:rotate(38deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#2F80FF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="160" height="160" style="position:absolute;left:1189px;top:405px;transform:rotate(-28deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="165" height="165" style="position:absolute;left:1479px;top:558px;transform:rotate(27deg)"><circle cx="50" cy="50" r="44" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="160" height="160" style="position:absolute;left:288px;top:881px;transform:rotate(-7deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#2F80FF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="153" height="153" style="position:absolute;left:44px;top:294px;transform:rotate(17deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="78" height="78" style="position:absolute;left:649px;top:791px;transform:rotate(16deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="116" height="116" style="position:absolute;left:662px;top:-35px;transform:rotate(-7deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="136" height="136" style="position:absolute;left:929px;top:671px;transform:rotate(26deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="167" height="167" style="position:absolute;left:288px;top:365px;transform:rotate(31deg)"><circle cx="50" cy="50" r="44" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="167" height="167" style="position:absolute;left:625px;top:632px;transform:rotate(10deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF3B3B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="108" height="108" style="position:absolute;left:1242px;top:174px;transform:rotate(31deg)"><circle cx="50" cy="50" r="44" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="129" height="129" style="position:absolute;left:554px;top:875px;transform:rotate(25deg)"><circle cx="50" cy="50" r="44" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="106" height="106" style="position:absolute;left:1139px;top:-14px;transform:rotate(21deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#23D18B" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="70" height="70" style="position:absolute;left:1051px;top:187px;transform:rotate(7deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="74" height="74" style="position:absolute;left:546px;top:138px;transform:rotate(12deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="93" height="93" style="position:absolute;left:1448px;top:-53px;transform:rotate(-39deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#151515" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="118" height="118" style="position:absolute;left:329px;top:404px;transform:rotate(2deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="114" height="114" style="position:absolute;left:1632px;top:68px;transform:rotate(-17deg)"><circle cx="50" cy="50" r="44" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="107" height="107" style="position:absolute;left:1684px;top:100px;transform:rotate(-23deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="83" height="83" style="position:absolute;left:1178px;top:917px;transform:rotate(36deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#23D18B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="73" height="73" style="position:absolute;left:1692px;top:514px;transform:rotate(-20deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#9B5CFF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="97" height="97" style="position:absolute;left:1035px;top:897px;transform:rotate(-2deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="161" height="161" style="position:absolute;left:983px;top:247px;transform:rotate(32deg)"><circle cx="50" cy="50" r="44" fill="#151515" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="85" height="85" style="position:absolute;left:1785px;top:404px;transform:rotate(37deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#9B5CFF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="101" height="101" style="position:absolute;left:1185px;top:102px;transform:rotate(0deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF8A00" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="83" height="83" style="position:absolute;left:29px;top:198px;transform:rotate(-29deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF8A00" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="91" height="91" style="position:absolute;left:1824px;top:358px;transform:rotate(-17deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="144" height="144" style="position:absolute;left:1823px;top:43px;transform:rotate(37deg)"><circle cx="50" cy="50" r="44" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="139" height="139" style="position:absolute;left:394px;top:514px;transform:rotate(-28deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#23D18B" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="168" height="168" style="position:absolute;left:1165px;top:1058px;transform:rotate(6deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#9B5CFF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="96" height="96" style="position:absolute;left:1240px;top:969px;transform:rotate(-16deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="100" height="100" style="position:absolute;left:-43px;top:656px;transform:rotate(1deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="78" height="78" style="position:absolute;left:903px;top:632px;transform:rotate(36deg)"><circle cx="50" cy="50" r="44" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="159" height="159" style="position:absolute;left:1132px;top:38px;transform:rotate(-34deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#2F80FF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="81" height="81" style="position:absolute;left:943px;top:1055px;transform:rotate(-27deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="159" height="159" style="position:absolute;left:569px;top:935px;transform:rotate(27deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#151515" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="149" height="149" style="position:absolute;left:723px;top:628px;transform:rotate(23deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FFD60A" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="108" height="108" style="position:absolute;left:680px;top:927px;transform:rotate(-16deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#9B5CFF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="137" height="137" style="position:absolute;left:1574px;top:393px;transform:rotate(-12deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#23D18B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="158" height="158" style="position:absolute;left:161px;top:571px;transform:rotate(-19deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="123" height="123" style="position:absolute;left:940px;top:485px;transform:rotate(-37deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="129" height="129" style="position:absolute;left:164px;top:1018px;transform:rotate(-33deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="170" height="170" style="position:absolute;left:1677px;top:434px;transform:rotate(-28deg)"><circle cx="50" cy="50" r="44" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="108" height="108" style="position:absolute;left:252px;top:440px;transform:rotate(39deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF8A00" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="75" height="75" style="position:absolute;left:501px;top:1035px;transform:rotate(-33deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="80" height="80" style="position:absolute;left:1435px;top:193px;transform:rotate(29deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#23D18B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="84" height="84" style="position:absolute;left:1343px;top:247px;transform:rotate(-11deg)"><circle cx="50" cy="50" r="44" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="102" height="102" style="position:absolute;left:1613px;top:1030px;transform:rotate(3deg)"><circle cx="50" cy="50" r="44" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="138" height="138" style="position:absolute;left:811px;top:114px;transform:rotate(7deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF3B3B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="85" height="85" style="position:absolute;left:1316px;top:135px;transform:rotate(38deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="141" height="141" style="position:absolute;left:301px;top:-21px;transform:rotate(22deg)"><circle cx="50" cy="50" r="44" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="133" height="133" style="position:absolute;left:702px;top:192px;transform:rotate(2deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="164" height="164" style="position:absolute;left:631px;top:514px;transform:rotate(35deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#23D18B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="169" height="169" style="position:absolute;left:470px;top:334px;transform:rotate(24deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="78" height="78" style="position:absolute;left:1036px;top:217px;transform:rotate(15deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="113" height="113" style="position:absolute;left:1681px;top:728px;transform:rotate(15deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="85" height="85" style="position:absolute;left:1789px;top:83px;transform:rotate(15deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="106" height="106" style="position:absolute;left:1521px;top:230px;transform:rotate(25deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="104" height="104" style="position:absolute;left:619px;top:306px;transform:rotate(-29deg)"><circle cx="50" cy="50" r="44" fill="#151515" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="133" height="133" style="position:absolute;left:1798px;top:85px;transform:rotate(13deg)"><circle cx="50" cy="50" r="44" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="141" height="141" style="position:absolute;left:1814px;top:1004px;transform:rotate(-39deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="161" height="161" style="position:absolute;left:460px;top:975px;transform:rotate(-38deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#9B5CFF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="85" height="85" style="position:absolute;left:1315px;top:930px;transform:rotate(30deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="142" height="142" style="position:absolute;left:1041px;top:743px;transform:rotate(1deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF8A00" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="70" height="70" style="position:absolute;left:1076px;top:440px;transform:rotate(-39deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FF5DB1" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="72" height="72" style="position:absolute;left:1612px;top:856px;transform:rotate(-19deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FF8A00" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="98" height="98" style="position:absolute;left:711px;top:57px;transform:rotate(30deg)"><circle cx="50" cy="50" r="44" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="94" height="94" style="position:absolute;left:965px;top:503px;transform:rotate(-24deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#2F80FF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="94" height="94" style="position:absolute;left:1388px;top:939px;transform:rotate(23deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FF3B3B" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="94" height="94" style="position:absolute;left:837px;top:944px;transform:rotate(39deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="165" height="165" style="position:absolute;left:267px;top:367px;transform:rotate(-6deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="149" height="149" style="position:absolute;left:567px;top:898px;transform:rotate(-34deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="145" height="145" style="position:absolute;left:718px;top:844px;transform:rotate(-28deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#23D18B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="170" height="170" style="position:absolute;left:515px;top:1027px;transform:rotate(-34deg)"><circle cx="50" cy="50" r="44" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="116" height="116" style="position:absolute;left:1649px;top:168px;transform:rotate(12deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#9B5CFF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="121" height="121" style="position:absolute;left:1091px;top:916px;transform:rotate(12deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="78" height="78" style="position:absolute;left:1321px;top:572px;transform:rotate(-7deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="160" height="160" style="position:absolute;left:1601px;top:959px;transform:rotate(25deg)"><circle cx="50" cy="50" r="44" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="164" height="164" style="position:absolute;left:1074px;top:950px;transform:rotate(22deg)"><circle cx="50" cy="50" r="44" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="93" height="93" style="position:absolute;left:1519px;top:457px;transform:rotate(-5deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#2F80FF" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="139" height="139" style="position:absolute;left:1425px;top:956px;transform:rotate(23deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="159" height="159" style="position:absolute;left:809px;top:1046px;transform:rotate(18deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="123" height="123" style="position:absolute;left:908px;top:-24px;transform:rotate(36deg)"><circle cx="50" cy="50" r="44" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="138" height="138" style="position:absolute;left:1137px;top:710px;transform:rotate(-29deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#151515" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="146" height="146" style="position:absolute;left:476px;top:522px;transform:rotate(6deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="165" height="165" style="position:absolute;left:1686px;top:789px;transform:rotate(5deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="118" height="118" style="position:absolute;left:1739px;top:385px;transform:rotate(-32deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="77" height="77" style="position:absolute;left:45px;top:417px;transform:rotate(22deg)"><circle cx="50" cy="50" r="44" fill="#151515" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="88" height="88" style="position:absolute;left:55px;top:847px;transform:rotate(22deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="101" height="101" style="position:absolute;left:7px;top:166px;transform:rotate(4deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="126" height="126" style="position:absolute;left:1000px;top:910px;transform:rotate(26deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF3B3B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="107" height="107" style="position:absolute;left:1620px;top:182px;transform:rotate(-39deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="155" height="155" style="position:absolute;left:528px;top:341px;transform:rotate(1deg)"><circle cx="50" cy="50" r="44" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="163" height="163" style="position:absolute;left:1080px;top:946px;transform:rotate(2deg)"><circle cx="50" cy="50" r="44" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="129" height="129" style="position:absolute;left:180px;top:801px;transform:rotate(-16deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#9B5CFF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="155" height="155" style="position:absolute;left:218px;top:74px;transform:rotate(-40deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#23D18B" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="168" height="168" style="position:absolute;left:1168px;top:394px;transform:rotate(26deg)"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FF5DB1" stroke="#fff" stroke-width="7"/><path d="M20 50 L80 50" stroke="#fff" stroke-width="6" stroke-dasharray="8 8"/></svg><svg viewBox="0 0 100 100" width="169" height="169" style="position:absolute;left:1268px;top:1023px;transform:rotate(-16deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#2F80FF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="78" height="78" style="position:absolute;left:109px;top:138px;transform:rotate(-22deg)"><circle cx="50" cy="50" r="44" fill="#FF5DB1" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="164" height="164" style="position:absolute;left:133px;top:322px;transform:rotate(24deg)"><rect x="6" y="18" width="88" height="64" rx="14" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="113" height="113" style="position:absolute;left:549px;top:45px;transform:rotate(-20deg)"><circle cx="50" cy="50" r="44" fill="#FFD60A" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="166" height="166" style="position:absolute;left:-27px;top:1044px;transform:rotate(-11deg)"><circle cx="50" cy="50" r="44" fill="#2F80FF" stroke="#fff" stroke-width="7"/></svg><svg viewBox="0 0 100 100" width="84" height="84" style="position:absolute;left:523px;top:-1px;transform:rotate(1deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#FF3B3B" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="119" height="119" style="position:absolute;left:1579px;top:721px;transform:rotate(21deg)"><path d="M50 4 L62 36 L96 38 L70 60 L79 94 L50 75 L21 94 L30 60 L4 38 L38 36Z" fill="#2F80FF" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100" width="104" height="104" style="position:absolute;left:798px;top:770px;transform:rotate(40deg)"><path d="M50 90 C10 62 4 40 14 24 C26 6 46 12 50 28 C54 12 74 6 86 24 C96 40 90 62 50 90Z" fill="#FF8A00" stroke="#fff" stroke-width="7"/></svg></div><div class="dim"></div></div>
+      <div id="camera-viewport"><div id="sb-world"></div></div>
+    </div>
+    <div id="screen-layer"></div>
+    <div id="sb-index"></div>
+    <div id="sb-prog"><i></i></div>
+
+    <div id="avatar-stage">
+      <img id="avatar-studio-bg" src="assets/studio_bg.png" alt="studio" />
+      <svg id="avatar-silhouette" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet">
+        <circle cx="200" cy="160" r="88" fill="#151515" opacity=".9" />
+        <path d="M34 520 C44 350 112 280 200 280 C288 280 356 350 366 520 Z" fill="#151515" opacity=".9" />
+        <text x="200" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="700" fill="#FBF4E4" letter-spacing="4">人像占位</text>
+      </svg>
+      <div id="avatar-tag"><i></i><span id="avatar-tag-tx">YOUR NAME</span></div>
+    </div>
+
+    <canvas id="avatar-morph-canvas" width="1920" height="1080"></canvas>
+    <div id="sb-trans"><div class="no"><b>02</b><span></span></div></div>
+    <div id="subtitle-bar"></div>
+    <div id="load-error"></div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play" class="primary">▶ 连播 10 大句型</button>
+    <button id="btn-replay">↺ 重播</button>
+    <input id="scrubber" type="range" min="0" max="50" step="0.01" value="0" />
+    <span id="time-readout">0.00 / 0.00s</span>
+    <span class="hud-sep"></span>
+    <span class="hud-label">H 隐藏控制栏 · 1–9 / 0 切换句型 · 空格播放</span>
+  </div>
+
+  <script src="../../core/vendor/gsap.min.js"></script>
+  <script src="../../core/camera-rig.js"></script>
+  <script src="../../core/avatar-morph-fx.js"></script>
+  <script src="../../core/avatar.js"></script>
+  <script src="../../core/subtitle.js"></script>
+  <script src="../../core/script-sync.js"></script>
+  <script src="../../core/talk.js"></script>
+  <script src="../../core/focus.js"></script>
+  <script src="../../core/cue-kit.js"></script>
+  <script src="../../core/host-kit.js"></script>
+  <script src="components.js"></script>
+  <script>
+    const vp = document.getElementById('viewport');
+    function fit() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      vp.style.transform = `scale(${s})`;
+      vp.style.left = `${(window.innerWidth - 1920 * s) / 2}px`;
+      vp.style.top = `${(window.innerHeight - 1080 * s) / 2}px`;
+    }
+    window.addEventListener('resize', fit); fit();
+
+    const ZONE_GAP = 200, ZONE_Y = 100, SX = 650, SY = 470;
+    // 组件局部安全区 x60–1340 / y100–980 → 屏幕 x≈115–1295（避开人像 1328+）/ y≈100–940（避开字幕）
+    const CAM_DX = 60, CAM_ZOOM = 0.92;
+    const CUR_H = 0.44;
+    const params = new URLSearchParams(location.search);
+    // v3.5：牌子层 15 造型
+    MHEngine.Badges.registerKinds('15', {"stamp": "padding:14px 32px 16px;background:#2F80FF;color:#fff;border:10px solid #fff;border-radius:999px;box-shadow:0 14px 22px rgba(0,0,0,.4);font-family:var(--sb-font-cn);font-weight:900;", "sticker": "padding:12px 28px 14px;background:#FFD60A;color:#151515;border:8px solid #fff;border-radius:16px;box-shadow:0 10px 16px rgba(0,0,0,.35);font-family:var(--sb-font-cn);font-weight:900;", "tag": "padding:12px 28px 14px;background:#151515;color:#fff;border:8px solid #fff;border-radius:14px;font-family:var(--sb-font-cn);font-weight:900;", "label": "padding:16px 30px 18px;background:#fff;color:#151515;border-radius:22px;box-shadow:0 14px 22px rgba(0,0,0,.4);font-family:var(--sb-font-cn);font-weight:900;", "big": {"pal": ["#FF3B3B", "#2F80FF", "#23D18B"], "ink": "#fff", "shadow": "0 0 0 10px #fff, 0 16px 26px rgba(0,0,0,.4)"}, "rot": {"stamp": -6, "sticker": 5, "tag": -3, "label": 2, "big": -4}});
+    MHEngine.CueKit.swatches = [["#FFFFFF", "#FF3B3B", "#151515", "#FFD60A"], ["#FFD60A", "#2F80FF", "#151515", "#FFFFFF"], ["#23D18B", "#FF5DB1", "#151515", "#FFFFFF"]];
+    const escH = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    /** 把每段 sub[] 均匀铺成 core/subtitle.js 需要的 WORD_DATA（与 01–12 相同） */
+    function buildWordData(scenes) {
+      const words = [], lines = [];
+      scenes.forEach((sc) => {
+        if (MHEngine.ScriptSync.pushWords(sc, words, lines)) return;
+        const subs = sc.sub || []; if (!subs.length) return;
+        const a0 = sc.start + 0.35, a1 = sc.start + sc.dur - 0.3, slot = (a1 - a0) / subs.length;
+        subs.forEach((line, li) => {
+          const toks = line.match(/[A-Za-z0-9.\-_/@#:+]+|\s+|./g) || [];
+          const real = toks.filter((x) => !/^\s+$/.test(x));
+          const s0 = a0 + li * slot, dt = (slot - 0.25) / Math.max(1, real.length);
+          const a = words.length, sp = [];
+          let k = 0;
+          toks.forEach((tk) => {
+            if (/^\s+$/.test(tk)) { if (words.length > a) sp.push(words.length - 1); return; }
+            words.push([tk, +(s0 + k * dt).toFixed(3), +(s0 + (k + 1) * dt).toFixed(3)]); k++;
+          });
+          if (words.length > a) lines.push({ a, b: words.length - 1, sp });
+        });
+      });
+      return { words, lines };
+    }
+
+    async function boot() {
+      let script;
+      try {
+        const src = params.get('data') || 'demo_data.json';
+        script = await (await fetch(src, { cache: 'no-store' })).json();
+        MHEngine.ScriptSync.resolveMedia(script, src);
+      } catch (e) {
+        const el = document.getElementById('load-error');
+        el.style.display = 'block'; el.textContent = '剧本 JSON 加载失败：请用 python core/tools/serve.py 通过 HTTP 打开本页。';
+        throw e;
+      }
+      const theme = script.theme || {};
+      const root = document.documentElement.style;
+      ["bg"].forEach((k) => { if (theme[k]) root.setProperty(`--sb-${k}`, theme[k]); });
+      StickerBomb.injectCSS();
+      const HK = MHEngine.HostKit.init(script, document.getElementById('avatar-stage'));
+
+      const meta = script.meta || {}, av = meta.avatar || {};
+      if (av.bg) document.getElementById('avatar-studio-bg').src = av.bg;
+      document.getElementById('avatar-tag-tx').textContent = av.tag || (av.video ? '' : 'YOUR NAME');
+      if (av.video && !String(av.tag || '').trim()) document.getElementById('avatar-tag').style.display = 'none';
+      if (av.video) {
+        const v = document.createElement('video');
+        v.id = 'avatar-video'; v.src = av.video; v.muted = true; v.playsInline = true; v.preload = 'auto';
+        document.getElementById('avatar-stage').insertBefore(v, document.getElementById('avatar-tag'));
+        document.getElementById('avatar-silhouette').style.display = 'none';
+      }
+
+      // 组装场景
+      const world = document.getElementById('sb-world');
+      const scenes = []; let acc = 0, zoneX = 0;
+      const COVER_AT = HK.coverAt(script.scenes, CUR_H);   // 转场在段边界前 CUR_H 秒开始盖上
+      (script.scenes || []).forEach((sc, i) => {
+        const factory = StickerBomb.COMPONENTS[sc.type] || MHEngine.ScriptSync.coreComponent(sc.type);
+        if (!factory) { console.warn('unknown scene type', sc.type); return; }
+        const dur = sc.dur || 6;
+        const ctx = MHEngine.ScriptSync.sceneCtx(sc, acc, dur);
+        ctx.area = HK.area(sc, { CAM_DX, CAM_ZOOM, SX, SY }); ctx.coverAt = COVER_AT[i];
+        const comp = MHEngine.CueKit.create(sc.type, sc.data, ctx) || factory.create(sc.data || {}, ctx);
+        const badges = HK.badges(sc, comp, ctx, document.getElementById('screen-layer'));
+        const zx = zoneX, zy = ZONE_Y; zoneX += (comp.w || 1400) + ZONE_GAP;
+        if (comp.layer === 'screen') { comp.el.style.display = 'none'; document.getElementById('screen-layer').appendChild(comp.el); }
+        else { comp.el.style.left = `${zx}px`; comp.el.style.top = `${zy}px`; world.appendChild(comp.el); }
+        scenes.push({ ...sc, idx: i, start: acc, dur, comp, badges, zx, zy, avatar: sc.avatar || comp.avatar });
+        acc += dur;
+      });
+      const DURATION = acc;
+      world.style.width = `${zoneX + 1400}px`;
+      document.getElementById('scrubber').max = DURATION;
+
+      // 运镜关键帧：段与段之间在转场遮挡下硬切
+      const kfs = [];
+      scenes.forEach((s, i) => {
+        const cams = s.comp.cams && s.comp.cams.length ? s.comp.cams : [{ t: 0, x: 700, y: 500, zoom: 1 }];
+        cams.forEach((c, j) => {
+          let t = s.start + Math.min(c.t, s.dur);
+          if (j === cams.length - 1 && i < scenes.length - 1) t = s.start + s.dur - 0.002;
+          kfs.push({ t, x: s.zx + c.x - CAM_DX, y: s.zy + c.y, zoom: (c.zoom || 1) * CAM_ZOOM, rx: c.rx || 0, ry: c.ry || 0, rz: c.rz || 0, screenX: SX, screenY: SY });
+        });
+      });
+      const camRig = new MHEngine.CameraRig3D(world, { viewW: 1920, viewH: 1080, handheld: 0.5 });
+      camRig.setKeyframes(kfs);
+
+      // 人像形态：card 侧栏画框 / pip 画中画 / corner 小窗 / full（4 种形态全部走 core 点阵粒子散聚转场）
+      const avatar = new MHEngine.AvatarController(HK.presets({
+        card:   { left: 1340, top: 104, width: 530, height: 790, borderRadius: 30, borderWidth: 12, tagOpacity: 1 },
+        pip:    { left: 1556, top: 646, width: 300, height: 300, borderRadius: 150, borderWidth: 12, tagOpacity: 0 },
+        corner: { left: 1404, top: 552, width: 460, height: 340, borderRadius: 28, borderWidth: 12, tagOpacity: 1 }
+      }));
+      const mapAv = (m) => m === 'full' ? 'fullscreen' : (m === 'pip' || m === 'corner' ? m : 'card');
+      const avatarMorph = new MHEngine.AvatarMorphFX(document.getElementById('avatar-morph-canvas'), avatar.presets);
+      const tl = gsap.timeline({ paused: true });
+      const AVSEG = MHEngine.ScriptSync.avatarSegments(scenes);
+      avatar.setImmediate(scenes[0] ? mapAv(scenes[0].avatar) : 'card');
+      if (!HK.scheduleMorphs({ segs: AVSEG, avatar, morph: avatarMorph, tl, mapAv, seed: 151500 })) AVSEG.forEach((s, i) => {
+        if (i === 0) return;
+        const prev = mapAv(AVSEG[i - 1].avatar), cur = mapAv(s.avatar);
+        if (prev !== cur) {
+          avatarMorph.addMorph({ time: s.start + 0.02, duration: 0.5, fromMode: prev, toMode: cur, count: 1000, seed: 151500 + i });
+          avatar.animateOnTimeline(tl, cur, s.start + 0.06, 0.48);
+        }
+      });
+      tl.to({}, { duration: 0.05 }, DURATION);
+
+      const WORD_DATA = buildWordData(scenes);
+      window.WORD_DATA = WORD_DATA;
+      const subtitle = new MHEngine.SubtitleRenderer(document.getElementById('subtitle-bar'), WORD_DATA);
+
+      // 页眉：段号
+      const ixEl = document.getElementById('sb-index');
+      scenes.forEach((s, i) => {
+        const tb = document.createElement('div'); tb.className = 'sb-ix'; tb.textContent = String(i + 1);
+        tb.addEventListener('click', () => jumpTo(i));
+        ixEl.appendChild(tb); s.tab = tb;
+      });
+
+      // 转场：几张巨型贴纸一张压一张拍满屏幕 → 再一张张揭掉
+      const TR = document.getElementById('sb-trans'), trNo = TR.querySelector('.no'), trB = trNo.querySelector('b'), trS = trNo.querySelector('span');
+      const BANDS = ([{"bg": "#FF5DB1", "x": 960, "y": 540, "d": 2400, "br": "60px", "r": -6}, {"bg": "#2F80FF", "x": 500, "y": 330, "d": 1000, "br": "60px", "r": 14}, {"bg": "#FFD60A", "x": 1450, "y": 780, "d": 900, "br": "50%", "r": -10}, {"bg": "#23D18B", "x": 1500, "y": 220, "d": 700, "br": "50px", "r": 22}, {"bg": "#FF3B3B", "x": 360, "y": 860, "d": 720, "br": "50%", "r": -18}]).map((cfg, i, all) => { const d = document.createElement('div'); d.className = 'bd'; d.style.cssText = `left:${cfg.x}px;top:${cfg.y}px;width:${cfg.d}px;height:${cfg.d}px;background:${cfg.bg};border-radius:${cfg.br};`; d._r = cfg.r || 0; TR.insertBefore(d, trNo); return d; });
+      const progFill = document.querySelector('#sb-prog i');
+      const stageEl = document.getElementById('avatar-stage');
+      const camViewport = document.getElementById('camera-viewport');
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const ease3 = (x) => 1 - Math.pow(1 - x, 3);
+      const easeI = (x) => x * x * x;
+      const EASE_OUT = (x) => 1 - Math.pow(1 - x, 3), EASE_IN = (x) => x * x;
+      const BGL = Array.from(document.querySelectorAll('#sb-bg .lv'));
+
+      function updateUI(t) {
+        MHEngine.ScriptSync.renderCues(script, t);
+        tl.time(Math.min(t, DURATION));
+        camRig.render(t);
+        subtitle.render(t);
+        // 背景：活动件慢慢动；进度条
+        BGL.forEach((e) => { e.style.transform = `translate(${(Math.sin(t * 0.12) * 20).toFixed(1)}px,${(Math.cos(t * 0.1) * 14).toFixed(1)}px)`; });
+        progFill.style.width = `${(clamp01(t / DURATION) * 100).toFixed(2)}%`;
+
+        let cur = scenes.length - 1;
+        scenes.forEach((s, i) => { if (t >= s.start && t < s.start + s.dur) cur = i; });
+        scenes.forEach((s, i) => {
+          if (Math.abs(i - cur) <= 1) s.comp.update(t - s.start);
+          if (s.comp.layer === 'screen') s.comp.el.style.display = i === cur ? 'block' : 'none';
+          else s.comp.el.style.visibility = i === cur ? 'visible' : 'hidden';   // 只露出当前段，避免画中画形态时看到下一段的边
+          s.tab.classList.toggle('on', i === cur);
+          s.tab.classList.toggle('done', i < cur);
+        });
+        const S = scenes[cur];
+        const AS = MHEngine.ScriptSync.avatarAt(AVSEG, t, S);
+        const isFull = AS.avatar === 'full';
+        stageEl.classList.toggle('is-full', isFull && t >= AS.start + HK.fullDelay(0.2));
+        camViewport.style.opacity = isFull && t >= AS.start + HK.fullDelay(0.15) && t < AS.start + AS.dur ? '0' : '1';
+        HK.updateBadges(scenes, cur, t);
+
+        // 转场：几张巨型贴纸一张压一张拍满屏幕 → 再一张张揭掉
+        let active = -1, b = 0;
+        for (let i = 1; i < scenes.length; i++) { const bb = scenes[i].start; if (t >= bb - CUR_H && t < bb + CUR_H) { active = i; b = bb; } }
+        if (active > 0) {
+          TR.style.display = 'block';
+          BANDS.forEach((d, i) => {
+            const n = BANDS.length, lagIn = i * 0.04, lagOut = (n - 1 - i) * 0.035;
+            const k = t < b ? EASE_OUT(clamp01((t - (b - CUR_H) - lagIn) / (CUR_H - 0.16))) : 1 - EASE_IN(clamp01((t - b - lagOut) / (CUR_H - 0.16)));
+            d.style.transform = `translate(-50%,-50%) rotate(${(d._r || 0) + (1 - k) * 40}deg) scale(${k.toFixed(4)})`;
+          });
+          const k = clamp01(1 - Math.abs(t - b) / 0.22);
+          trNo.style.opacity = clamp01(k * 1.8).toFixed(3);
+          trNo.style.transform = `translate(-50%,-50%) rotate(-4deg) scale(${(0.7 + 0.3 * ease3(clamp01(k * 1.5))).toFixed(3)})`;
+          trB.textContent = String(active + 1).padStart(2, '0');
+          const lb = HK.CHROME_OFF ? HK.label(scenes[active]) : (scenes[active].label || '');
+          trS.textContent = lb; trS.style.display = lb ? '' : 'none';
+          trNo.style.display = HK.CHROME_OFF && !lb ? 'none' : '';   // 导出时段号不出；没写 label 整块不出，不留空牌子（同 06 / 02 / 11）
+        } else { TR.style.display = 'none'; }
+
+        stageEl.style.opacity = avatarMorph.render(t).toFixed(3);
+        HK.frame(t, stageEl, avatarMorph);
+        document.getElementById('scrubber').value = t.toFixed(2);
+        document.getElementById('time-readout').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s · ${String(cur + 1).padStart(2, '0')} ${S.type}`;
+      }
+
+      let playing = false, t0 = 0, tStart = 0, cur = 0, raf = null;
+      const vid = document.getElementById('avatar-video');
+      const CLOCK = MHEngine.ScriptSync.mediaClock({ meta, duration: DURATION, video: vid, scenes });
+      function seek(t) {
+        cur = Math.max(0, Math.min(DURATION, t)); updateUI(cur);
+        scenes.forEach((s) => { const m = s.comp.media; if (m && m.tagName === 'VIDEO') { try { m.currentTime = Math.max(0, cur - s.start - 0.3) % (m.duration || 1e9); } catch (_) {} } });
+        CLOCK.seek(cur);
+        if (playing) { t0 = performance.now(); tStart = cur; }
+      }
+      function loop() {
+        if (!playing) return;
+        const t = CLOCK.now(tStart + (performance.now() - t0) / 1000); CLOCK.follow(t);
+        if (t >= DURATION) { pause(); seek(DURATION); return; }
+        cur = t; updateUI(t); raf = requestAnimationFrame(loop);
+      }
+      function play() { if (cur >= DURATION - 0.05) cur = 0; playing = true; t0 = performance.now(); tStart = cur; CLOCK.play(cur); scenes.forEach((s) => s.comp.media && s.comp.media.play && s.comp.media.play().catch(() => {})); document.getElementById('btn-play').textContent = '⏸ 暂停'; raf = requestAnimationFrame(loop); }
+      function pause() { playing = false; cancelAnimationFrame(raf); CLOCK.pause(); scenes.forEach((s) => s.comp.media && s.comp.media.pause && s.comp.media.pause()); document.getElementById('btn-play').textContent = '▶ 连播 10 大句型'; }
+      function jumpTo(i) { seek(scenes[i].start + 0.45); }
+
+      document.getElementById('btn-play').addEventListener('click', () => playing ? pause() : play());
+      document.getElementById('btn-replay').addEventListener('click', () => { seek(0); play(); });
+      document.getElementById('scrubber').addEventListener('input', (e) => { pause(); seek(parseFloat(e.target.value)); });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'h' || e.key === 'H') document.getElementById('hud').classList.toggle('hidden');
+        else if (/^[0-9]$/.test(e.key)) { const k = e.key === '0' ? 9 : +e.key - 1; if (scenes[k]) jumpTo(k); }
+      });
+
+      window.__MH_ENGINE__ = { duration: DURATION, seek, play, pause, time: () => cur, isPlaying: () => playing, scenes: scenes.map((s) => ({ type: s.type, start: s.start, dur: s.dur })) };
+      if (params.get('clean') === '1') document.getElementById('hud').classList.add('hidden');
+      seek(params.has('t') ? parseFloat(params.get('t')) : 0);
+    }
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maximalism 极繁拼盘 · 组件展厅（风格包 13）</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../core/engine.css" />
+  <style>
+    :root {
+      --mx-font-cn: 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      --mx-font-num: 'Arial Black', 'Helvetica Neue', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      --mx-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+      --mx-cream: #FFF6E6; --mx-ink: #161320;
+      --mx-pink: #FF4F8B; --mx-sun: #FFC93C; --mx-cobalt: #2D4BFF; --mx-mint: #3DD6B0; --mx-tang: #FF7A2F; --mx-violet: #8B5CF6;
+    }
+    #viewport { background: #161320; overflow: hidden; font-family: var(--mx-font-cn); color: var(--mx-ink); }
+    #avatar-morph-canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 32; pointer-events: none; }
+
+    /* ===== 底：奶油底 + 四角漂移的大图案块（波点 / 条纹 / 棋盘 / 波浪），中间留给内容 ===== */
+    #mx-frame { position: absolute; inset: 0; z-index: 10; }
+    #mx-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--mx-cream); overflow: hidden; }
+    #mx-bg .pt { position: absolute; border: 6px solid var(--mx-ink); box-sizing: border-box; opacity: .9; }
+    #mx-bg .p1 { left: -140px; top: -160px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(var(--mx-pink) 26%, transparent 29%) 0 0/30px 30px, var(--mx-sun); }
+    #mx-bg .p2 { left: -200px; bottom: -120px; width: 900px; height: 210px; transform: rotate(8deg); background: repeating-linear-gradient(45deg, var(--mx-mint) 0 22px, var(--mx-cream) 22px 44px); }
+    #mx-bg .p3 { right: 240px; top: -130px; width: 300px; height: 300px; transform: rotate(18deg); border-radius: 30px; background: conic-gradient(var(--mx-ink) 25%, var(--mx-cream) 0 50%, var(--mx-ink) 0 75%, var(--mx-cream) 0) 0 0/40px 40px; opacity: .35; }
+    #mx-bg .p4 { right: -160px; bottom: -180px; width: 520px; height: 520px; border-radius: 50%; background: repeating-radial-gradient(circle, var(--mx-violet) 0 26px, var(--mx-pink) 26px 52px); opacity: .55; }
+    #mx-bg .p5 { left: 46%; top: -70px; width: 260px; height: 140px; border-radius: 0 0 140px 140px; background: repeating-linear-gradient(90deg, var(--mx-cobalt) 0 16px, var(--mx-sun) 16px 32px); opacity: .45; }
+    #mx-bg .dots { position: absolute; inset: 0; background: radial-gradient(rgba(22,19,32,.1) 2px, transparent 2.4px) 0 0/34px 34px; }
+    #camera-viewport { position: absolute; inset: 0; z-index: 10; overflow: hidden; perspective: 1650px; pointer-events: none; background: transparent; }
+    #mx-world { position: absolute; left: 0; top: 0; width: 11200px; height: 1300px; transform-style: preserve-3d; will-change: transform; }
+    #screen-layer { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+
+    /* ===== 页眉：左上彩色方块进度（只出数字）+ 右上图案进度条 ===== */
+    #mx-index { position: absolute; left: 44px; top: 30px; z-index: 45; display: flex; align-items: center; gap: 8px; }
+    .mx-ix { width: 40px; height: 40px; border: 4px solid var(--mx-ink); border-radius: 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-family: var(--mx-font-num); font-weight: 900; font-size: 16px; color: var(--mx-ink); background: var(--mx-cream); opacity: .55; }
+    .mx-ix.done { opacity: 1; }
+    .mx-ix.on { opacity: 1; transform: scale(1.25) rotate(-8deg); box-shadow: 4px 4px 0 var(--mx-ink); }
+    html.mh-chrome-off #mx-index, html.mh-chrome-off #mx-curtain .tx b { display: none; }   /* v3.5 第 8 条：导出 / 抽帧（?chrome=0）不出段号（页头段号 + 转场编号）；预览页照常 */
+    #mx-prog { position: absolute; right: 52px; top: 34px; z-index: 45; width: 230px; height: 34px; border: 4px solid var(--mx-ink); border-radius: 999px; box-sizing: border-box; overflow: hidden;
+      background: conic-gradient(var(--mx-ink) 25%, var(--mx-cream) 0 50%, var(--mx-ink) 0 75%, var(--mx-cream) 0) 0 0/14px 14px; box-shadow: 4px 4px 0 var(--mx-pink); }
+    #mx-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--mx-pink) 0 8px, var(--mx-sun) 8px 16px); border-right: 4px solid var(--mx-ink); }
+
+    /* ===== 标志转场：8 条不同图案的长条依次砸下盖满全屏 → 继续落下露出下一段 ===== */
+    #mx-curtain { position: absolute; inset: 0; z-index: 47; display: none; pointer-events: none; overflow: hidden; }
+    #mx-curtain .st { position: absolute; top: 0; width: 252px; height: 1080px; border: 6px solid var(--mx-ink); box-sizing: border-box; border-radius: 18px; }
+    #mx-curtain .no { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; }
+    #mx-curtain .no svg { position: absolute; inset: 0; }
+    #mx-curtain .no .tx { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--mx-ink); text-align: center; }
+    #mx-curtain .no b { font-family: var(--mx-font-num); font-weight: 900; font-size: 140px; line-height: 1; text-shadow: 6px 6px 0 var(--mx-pink); }
+    #mx-curtain .no span { margin-top: 6px; font-size: 30px; font-weight: 900; }
+
+    /* ===== 人像框：粉黄斜条纹厚边 + 墨黑描边 + 双层彩色投影 ===== */
+    #avatar-stage { border-style: solid !important; border-color: transparent !important; background: repeating-linear-gradient(45deg, #FF4F8B 0 16px, #FFC93C 16px 32px) !important;
+      box-shadow: 0 0 0 5px #161320, 12px 12px 0 5px #2D4BFF, 24px 24px 0 5px #161320 !important; }
+    #avatar-stage.is-full { background: transparent !important; box-shadow: none !important; }
+    #avatar-silhouette { position: absolute; left: 50%; bottom: 0; height: 80%; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+    #avatar-tag { left: 0 !important; right: 0 !important; bottom: 0 !important; height: 58px; display: flex !important; align-items: center !important; justify-content: space-between !important;
+      background: var(--mx-ink) !important; color: var(--mx-cream) !important; border: 0 !important; border-radius: 0 !important; backdrop-filter: none !important;
+      font-family: var(--mx-font-cn) !important; font-weight: 900 !important; font-size: 19px !important; letter-spacing: .1em !important; padding: 0 14px !important; }
+    #avatar-tag .dd { display: flex; gap: 8px; }
+    #avatar-tag .dd i { display: block; width: 18px; height: 18px; border: 3px solid var(--mx-cream); border-radius: 50%; }
+
+    /* ===== 字幕：墨黑胶囊 + 黄边 + 粉色硬投影，当前字太阳黄 ===== */
+    #subtitle-bar {
+      bottom: 46px !important; background: var(--mx-ink) !important; border: 5px solid var(--mx-sun) !important; border-radius: 999px !important;
+      box-shadow: 8px 8px 0 var(--mx-pink) !important; backdrop-filter: none !important;
+      padding: 10px 44px 12px !important; color: var(--mx-cream) !important; font-family: var(--mx-font-cn) !important;
+      font-size: 38px !important; font-weight: 900 !important; letter-spacing: .05em !important;
+    }
+    #subtitle-bar .w { color: var(--mx-cream); }
+    #subtitle-bar .w.passed { color: var(--mx-cream) !important; }
+    #subtitle-bar .w.active { color: var(--mx-sun) !important; }
+
+    #load-error { position: absolute; left: 80px; top: 200px; z-index: 99; padding: 16px 24px; background: var(--mx-pink); color: #fff; font-size: 28px; font-weight: 700; display: none; }
+
+    /* v3.5 · 跟词组件（core/cue-kit.js）的 13 造型：5px 墨线 + 26px 圆角 + 双层彩色硬投影 + 六色撞色卡（只在剧本写了新字段时出现） */
+    :root {
+      --mk-ink: var(--mx-ink); --mk-paper: var(--mx-cream); --mk-panel: var(--mx-cream); --mk-muted: #E6E0D4; --mk-muted-ink: #8A8478;
+      --mk-c1: var(--mx-sun); --mk-on1: var(--mx-ink); --mk-c2: var(--mx-mint); --mk-on2: var(--mx-ink);
+      --mk-c3: var(--mx-pink); --mk-on3: var(--mx-ink); --mk-c4: var(--mx-cobalt); --mk-on4: #FFFFFF;
+      --mk-accent: var(--mx-tang); --mk-dark: var(--mx-ink); --mk-on-dark: var(--mx-cream);
+      --mk-bw: 5px; --mk-rad: 26px; --mk-tilt: 0.6;
+      --mk-sh: 9px 9px 0 var(--mx-pink), 18px 18px 0 var(--mx-ink);
+      --mk-sh-lg: 10px 10px 0 var(--mx-sun), 20px 20px 0 var(--mx-ink);
+      --mk-sh-sm: 6px 6px 0 var(--mx-ink);
+      --mk-font: var(--mx-font-cn); --mk-font-num: var(--mx-font-num);
+      --mk-tex: none;
+      --mk-board: var(--mx-cream); --mk-board-tex: radial-gradient(rgba(22,19,32,.14) 2px, transparent 2.4px);
+      --mk-tape: var(--mx-mint); --mk-stamp-fg: var(--mx-ink); --mk-stamp-ol: rgba(22,19,32,.5); --mk-sticker-fg: var(--mx-ink);
+      --mk-trim: rgba(22,19,32,.3); --mk-trim-c: var(--mx-pink);
+      /* 全屏画框：粉黄条纹 18px + 墨线 + 双层投影 */
+      --mh-frame-bw: 18px; --mh-frame-color: var(--mx-pink); --mh-frame-shadow: 0 0 0 5px #161320, 12px 12px 0 5px #2D4BFF, 24px 24px 0 5px #161320; --mh-frame-radius: 26; --mh-frame-vig: .18;
+    }
+    .mk-zone .mh-focus-ring { inset: -14px; border: 6px dashed var(--mx-pink); border-radius: calc(var(--mk-rad) + 14px); }
+    .mk-stamp { background: var(--mx-sun); color: var(--mx-ink); border: 5px solid var(--mx-ink); border-radius: 999px; outline: 3px dashed rgba(22,19,32,.5); outline-offset: -11px; box-shadow: 6px 6px 0 var(--mx-pink); }
+    .mk-sticker { border: 5px solid var(--mx-ink); border-radius: 999px; background: var(--mx-mint); color: var(--mx-ink); box-shadow: 5px 5px 0 var(--mx-ink); }
+    .mk-ticket .pgb i { background: repeating-linear-gradient(-45deg, var(--mx-pink) 0 10px, var(--mx-sun) 10px 20px); }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="mx-frame">
+      <div id="mx-bg"><div class="dots"></div><div class="pt p1"></div><div class="pt p2"></div><div class="pt p3"></div><div class="pt p4"></div><div class="pt p5"></div></div>
+      <div id="camera-viewport"><div id="mx-world"></div></div>
+    </div>
+    <div id="screen-layer"></div>
+    <div id="mx-index"></div>
+    <div id="mx-prog"><i></i></div>
+
+    <div id="avatar-stage">
+      <img id="avatar-studio-bg" src="assets/studio_bg.png" alt="studio" />
+      <svg id="avatar-silhouette" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet">
+        <circle cx="200" cy="160" r="88" fill="#161320" opacity=".9" />
+        <path d="M34 520 C44 350 112 280 200 280 C288 280 356 350 366 520 Z" fill="#161320" opacity=".9" />
+        <text x="200" y="372" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="700" fill="#FBF4E4" letter-spacing="4">人像占位</text>
+      </svg>
+      <div id="avatar-tag"><span id="avatar-tag-tx">YOUR NAME</span><span class="dd"><i style="background:#FF4F8B"></i><i style="background:#FFC93C"></i><i style="background:#3DD6B0"></i></span></div>
+    </div>
+
+    <canvas id="avatar-morph-canvas" width="1920" height="1080"></canvas>
+    <div id="mx-curtain"><div class="no"><svg viewBox="0 0 200 200"><polygon id="mx-cur-seal" fill="#161320" transform="translate(8 8)"/><polygon id="mx-cur-seal2" fill="#3DD6B0" stroke="#161320" stroke-width="5"/></svg><div class="tx"><b>02</b><span></span></div></div></div>
+    <div id="subtitle-bar"></div>
+    <div id="load-error"></div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play" class="primary">▶ 连播 10 大句型</button>
+    <button id="btn-replay">↺ 重播</button>
+    <input id="scrubber" type="range" min="0" max="50" step="0.01" value="0" />
+    <span id="time-readout">0.00 / 0.00s</span>
+    <span class="hud-sep"></span>
+    <span class="hud-label">H 隐藏控制栏 · 1–9 / 0 切换句型 · 空格播放</span>
+  </div>
+
+  <script src="../../core/vendor/gsap.min.js"></script>
+  <script src="../../core/camera-rig.js"></script>
+  <script src="../../core/avatar-morph-fx.js"></script>
+  <script src="../../core/avatar.js"></script>
+  <script src="../../core/subtitle.js"></script>
+  <script src="../../core/script-sync.js"></script>
+  <script src="../../core/talk.js"></script>
+  <script src="../../core/focus.js"></script>
+  <script src="../../core/cue-kit.js"></script>
+  <script src="../../core/host-kit.js"></script>
+  <script src="components.js"></script>
+  <script>
+    const vp = document.getElementById('viewport');
+    function fit() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      vp.style.transform = `scale(${s})`;
+      vp.style.left = `${(window.innerWidth - 1920 * s) / 2}px`;
+      vp.style.top = `${(window.innerHeight - 1080 * s) / 2}px`;
+    }
+    window.addEventListener('resize', fit); fit();
+
+    const ZONE_GAP = 200, ZONE_Y = 100, SX = 650, SY = 470;
+    // 组件局部安全区 x60–1340 / y100–980 → 屏幕 x≈115–1295（避开人像 1328+）/ y≈100–940（避开字幕）
+    const CAM_DX = 60, CAM_ZOOM = 0.92;
+    const CUR_H = 0.45;
+    const params = new URLSearchParams(location.search);
+    // v3.5：牌子层 13 造型（印章 = 太阳黄胶囊 + 墨线 + 虚线内圈、贴纸 = 薄荷胶囊、标签 = 墨黑胶囊 + 粉色投影、标注 = 奶油卡双层投影、多色大字 = 粉 / 钴蓝 / 薄荷）
+    MHEngine.Badges.registerKinds('13', {
+      stamp: 'padding:10px 32px 12px;background:var(--mx-sun);color:var(--mx-ink);border:5px solid var(--mx-ink);border-radius:999px;outline:3px dashed rgba(22,19,32,.5);outline-offset:-11px;box-shadow:6px 6px 0 var(--mx-pink);font-family:var(--mx-font-cn);font-weight:900;',
+      sticker: 'padding:12px 32px 14px;background:var(--mx-mint);color:var(--mx-ink);border:5px solid var(--mx-ink);border-radius:999px;box-shadow:5px 5px 0 var(--mx-ink);font-family:var(--mx-font-cn);font-weight:900;',
+      tag: 'padding:12px 34px 14px;background:var(--mx-ink);color:var(--mx-cream);border:5px solid var(--mx-sun);border-radius:999px;box-shadow:8px 8px 0 var(--mx-pink);font-family:var(--mx-font-cn);font-weight:900;',
+      label: 'padding:14px 34px 16px;background:var(--mx-cream);color:var(--mx-ink);border:5px solid var(--mx-ink);border-radius:26px;box-shadow:9px 9px 0 var(--mx-pink),18px 18px 0 var(--mx-ink);font-family:var(--mx-font-cn);font-weight:900;',
+      big: { pal: ['var(--mx-pink)', 'var(--mx-cobalt)', 'var(--mx-mint)'], ink: 'var(--mx-ink)', shadow: '6px 6px 0 var(--mx-ink)' },
+      rot: { stamp: -6, sticker: 5, tag: -2, label: -1.5, big: -3 }
+    });
+    MHEngine.CueKit.swatches = [['#FFF6E6', '#FF4F8B', '#FFC93C', '#2D4BFF'], ['#3DD6B0', '#8B5CF6', '#FF7A2F', '#161320'], ['#FFC93C', '#2D4BFF', '#FF4F8B', '#3DD6B0']];
+    const escH = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    /** 把每段 sub[] 均匀铺成 core/subtitle.js 需要的 WORD_DATA（与 01–12 相同） */
+    function buildWordData(scenes) {
+      const words = [], lines = [];
+      scenes.forEach((sc) => {
+        if (MHEngine.ScriptSync.pushWords(sc, words, lines)) return;
+        const subs = sc.sub || []; if (!subs.length) return;
+        const a0 = sc.start + 0.35, a1 = sc.start + sc.dur - 0.3, slot = (a1 - a0) / subs.length;
+        subs.forEach((line, li) => {
+          const toks = line.match(/[A-Za-z0-9.\-_/@#:+]+|\s+|./g) || [];
+          const real = toks.filter((x) => !/^\s+$/.test(x));
+          const s0 = a0 + li * slot, dt = (slot - 0.25) / Math.max(1, real.length);
+          const a = words.length, sp = [];
+          let k = 0;
+          toks.forEach((tk) => {
+            if (/^\s+$/.test(tk)) { if (words.length > a) sp.push(words.length - 1); return; }
+            words.push([tk, +(s0 + k * dt).toFixed(3), +(s0 + (k + 1) * dt).toFixed(3)]); k++;
+          });
+          if (words.length > a) lines.push({ a, b: words.length - 1, sp });
+        });
+      });
+      return { words, lines };
+    }
+
+    async function boot() {
+      let script;
+      try {
+        const src = params.get('data') || 'demo_data.json';
+        script = await (await fetch(src, { cache: 'no-store' })).json();
+        MHEngine.ScriptSync.resolveMedia(script, src);
+      } catch (e) {
+        const el = document.getElementById('load-error');
+        el.style.display = 'block'; el.textContent = '剧本 JSON 加载失败：请用 python core/tools/serve.py 通过 HTTP 打开本页。';
+        throw e;
+      }
+      const theme = script.theme || {};
+      const root = document.documentElement.style;
+      ['cream', 'ink', 'pink', 'sun', 'cobalt', 'mint', 'tang', 'violet'].forEach((k) => { if (theme[k]) root.setProperty(`--mx-${k}`, theme[k]); });
+      Maximalism.injectCSS();
+      const HK = MHEngine.HostKit.init(script, document.getElementById('avatar-stage'));
+
+      const meta = script.meta || {}, av = meta.avatar || {};
+      if (av.bg) document.getElementById('avatar-studio-bg').src = av.bg;
+      document.getElementById('avatar-tag-tx').textContent = av.tag || (av.video ? '' : 'YOUR NAME');
+      if (av.video && !String(av.tag || '').trim()) document.getElementById('avatar-tag').style.display = 'none';
+      if (av.video) {
+        const v = document.createElement('video');
+        v.id = 'avatar-video'; v.src = av.video; v.muted = true; v.playsInline = true; v.preload = 'auto';
+        document.getElementById('avatar-stage').insertBefore(v, document.getElementById('avatar-tag'));
+        document.getElementById('avatar-silhouette').style.display = 'none';
+      }
+
+      // 组装场景
+      const world = document.getElementById('mx-world');
+      const scenes = []; let acc = 0, zoneX = 0;
+      const COVER_AT = HK.coverAt(script.scenes, CUR_H);   // 图案长条在段边界前 CUR_H 秒开始砸下
+      (script.scenes || []).forEach((sc, i) => {
+        const factory = Maximalism.COMPONENTS[sc.type] || MHEngine.ScriptSync.coreComponent(sc.type);
+        if (!factory) { console.warn('unknown scene type', sc.type); return; }
+        const dur = sc.dur || 6;
+        const ctx = MHEngine.ScriptSync.sceneCtx(sc, acc, dur);
+        ctx.area = HK.area(sc, { CAM_DX, CAM_ZOOM, SX, SY }); ctx.coverAt = COVER_AT[i];
+        const comp = MHEngine.CueKit.create(sc.type, sc.data, ctx) || factory.create(sc.data || {}, ctx);
+        const badges = HK.badges(sc, comp, ctx, document.getElementById('screen-layer'));
+        const zx = zoneX, zy = ZONE_Y; zoneX += (comp.w || 1400) + ZONE_GAP;
+        if (comp.layer === 'screen') { comp.el.style.display = 'none'; document.getElementById('screen-layer').appendChild(comp.el); }
+        else { comp.el.style.left = `${zx}px`; comp.el.style.top = `${zy}px`; world.appendChild(comp.el); }
+        scenes.push({ ...sc, idx: i, start: acc, dur, comp, badges, zx, zy, avatar: sc.avatar || comp.avatar });
+        acc += dur;
+      });
+      const DURATION = acc;
+      world.style.width = `${zoneX + 1400}px`;
+      document.getElementById('scrubber').max = DURATION;
+
+      // 运镜关键帧：段与段之间在图案长条遮挡下硬切
+      const kfs = [];
+      scenes.forEach((s, i) => {
+        const cams = s.comp.cams && s.comp.cams.length ? s.comp.cams : [{ t: 0, x: 700, y: 500, zoom: 1 }];
+        cams.forEach((c, j) => {
+          let t = s.start + Math.min(c.t, s.dur);
+          if (j === cams.length - 1 && i < scenes.length - 1) t = s.start + s.dur - 0.002;
+          kfs.push({ t, x: s.zx + c.x - CAM_DX, y: s.zy + c.y, zoom: (c.zoom || 1) * CAM_ZOOM, rx: c.rx || 0, ry: c.ry || 0, rz: c.rz || 0, screenX: SX, screenY: SY });
+        });
+      });
+      const camRig = new MHEngine.CameraRig3D(world, { viewW: 1920, viewH: 1080, handheld: 0.5 });
+      camRig.setKeyframes(kfs);
+
+      // 人像形态：card 条纹画框 / pip 圆窗 / corner 小窗 / full（4 种形态全部走 core 点阵粒子散聚转场）
+      const avatar = new MHEngine.AvatarController(HK.presets({
+        card:   { left: 1328, top: 100, width: 548, height: 800, borderRadius: 26,  borderWidth: 18, tagOpacity: 1 },
+        pip:    { left: 1556, top: 646, width: 304, height: 304, borderRadius: 152, borderWidth: 10, tagOpacity: 0 },
+        corner: { left: 1404, top: 552, width: 470, height: 350, borderRadius: 22,  borderWidth: 14, tagOpacity: 1 }
+      }));
+      const mapAv = (m) => m === 'full' ? 'fullscreen' : (m === 'pip' || m === 'corner' ? m : 'card');
+      const avatarMorph = new MHEngine.AvatarMorphFX(document.getElementById('avatar-morph-canvas'), avatar.presets);
+      const tl = gsap.timeline({ paused: true });
+      const AVSEG = MHEngine.ScriptSync.avatarSegments(scenes);
+      avatar.setImmediate(scenes[0] ? mapAv(scenes[0].avatar) : 'card');
+      if (!HK.scheduleMorphs({ segs: AVSEG, avatar, morph: avatarMorph, tl, mapAv, seed: 131300 })) AVSEG.forEach((s, i) => {
+        if (i === 0) return;
+        const prev = mapAv(AVSEG[i - 1].avatar), cur = mapAv(s.avatar);
+        if (prev !== cur) {
+          avatarMorph.addMorph({ time: s.start + 0.02, duration: 0.5, fromMode: prev, toMode: cur, count: 1000, seed: 131300 + i });
+          avatar.animateOnTimeline(tl, cur, s.start + 0.06, 0.48);
+        }
+      });
+      tl.to({}, { duration: 0.05 }, DURATION);
+
+      const WORD_DATA = buildWordData(scenes);
+      window.WORD_DATA = WORD_DATA;
+      const subtitle = new MHEngine.SubtitleRenderer(document.getElementById('subtitle-bar'), WORD_DATA);
+
+      // 页眉：彩色方块进度（只出段号数字，不出英文句型名）
+      const IXC = ['#FF4F8B', '#FFC93C', '#3DD6B0', '#FF7A2F', '#8B5CF6', '#2D4BFF'];
+      const ixEl = document.getElementById('mx-index');
+      scenes.forEach((s, i) => {
+        const tb = document.createElement('div'); tb.className = 'mx-ix'; tb.textContent = String(i + 1); tb.style.background = IXC[i % 6]; if (i % 6 === 5) tb.style.color = '#fff';
+        tb.addEventListener('click', () => jumpTo(i));
+        ixEl.appendChild(tb); s.tab = tb;
+      });
+
+      // 转场：8 条图案长条
+      const STRIP_BG = [
+        'repeating-linear-gradient(45deg,#FF4F8B 0 22px,#FFC93C 22px 44px)', 'radial-gradient(#2D4BFF 26%,transparent 29%) 0 0/34px 34px,#3DD6B0',
+        'conic-gradient(#161320 25%,#FFF6E6 0 50%,#161320 0 75%,#FFF6E6 0) 0 0/44px 44px', '#FF7A2F',
+        'repeating-linear-gradient(-45deg,#8B5CF6 0 22px,#3DD6B0 22px 44px)', 'radial-gradient(#FF4F8B 26%,transparent 29%) 0 0/34px 34px,#FFC93C',
+        '#2D4BFF', 'repeating-linear-gradient(90deg,#161320 0 8px,#FFF6E6 8px 26px)'];
+      const curtain = document.getElementById('mx-curtain'), curNo = curtain.querySelector('.no'), curB = curNo.querySelector('b'), curS = curNo.querySelector('span');
+      const STRIPS = STRIP_BG.map((bg, i) => { const d = document.createElement('div'); d.className = 'st'; d.style.left = `${i * 240 - 6}px`; d.style.background = bg; curtain.insertBefore(d, curNo); return d; });
+      const sealPts = (() => { const p = []; for (let i = 0; i < 48; i++) { const a = (-90 + i * 7.5) * Math.PI / 180, r = i % 2 ? 88 : 100; p.push(`${(100 + Math.cos(a) * r).toFixed(1)},${(100 + Math.sin(a) * r).toFixed(1)}`); } return p.join(' '); })();
+      document.getElementById('mx-cur-seal').setAttribute('points', sealPts); document.getElementById('mx-cur-seal2').setAttribute('points', sealPts);
+      const progFill = document.querySelector('#mx-prog i');
+      const stageEl = document.getElementById('avatar-stage');
+      const camViewport = document.getElementById('camera-viewport');
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const ease3 = (x) => x * x * (3 - 2 * x);
+      const BG = Array.from(document.querySelectorAll('#mx-bg .pt'));
+
+      function updateUI(t) {
+        MHEngine.ScriptSync.renderCues(script, t);
+        tl.time(Math.min(t, DURATION));
+        camRig.render(t);
+        subtitle.render(t);
+        // 背景：四角图案块缓慢漂移 / 自转；右上图案进度条
+        BG.forEach((e, i) => { const base = [0, 8, 18, 0, 0][i]; e.style.transform = `translate(${(Math.sin(t * 0.4 + i) * 14).toFixed(1)}px,${(Math.cos(t * 0.33 + i * 2) * 10).toFixed(1)}px) rotate(${(base + (i === 0 || i === 3 ? t * 6 : Math.sin(t * 0.5 + i) * 3)).toFixed(2)}deg)`; });
+        progFill.style.width = `${(clamp01(t / DURATION) * 100).toFixed(2)}%`;
+        progFill.style.backgroundPosition = `${(t * 30).toFixed(0)}px 0`;
+
+        let cur = scenes.length - 1;
+        scenes.forEach((s, i) => { if (t >= s.start && t < s.start + s.dur) cur = i; });
+        scenes.forEach((s, i) => {
+          if (Math.abs(i - cur) <= 1) s.comp.update(t - s.start);
+          if (s.comp.layer === 'screen') s.comp.el.style.display = i === cur ? 'block' : 'none';
+          else s.comp.el.style.visibility = i === cur ? 'visible' : 'hidden';   // 只露出当前段，避免画中画形态时看到下一段的边
+          s.tab.classList.toggle('on', i === cur);
+          s.tab.classList.toggle('done', i < cur);
+        });
+        const S = scenes[cur];
+        const AS = MHEngine.ScriptSync.avatarAt(AVSEG, t, S);
+        const isFull = AS.avatar === 'full';
+        stageEl.classList.toggle('is-full', isFull && t >= AS.start + HK.fullDelay(0.2));
+        camViewport.style.opacity = isFull && t >= AS.start + HK.fullDelay(0.15) && t < AS.start + AS.dur ? '0' : '1';
+        HK.updateBadges(scenes, cur, t);
+
+        // 图案长条：8 条依次砸下盖满全屏（此刻硬切）→ 依次继续落下露出下一段
+        let active = -1, b = 0;
+        for (let i = 1; i < scenes.length; i++) { const bb = scenes[i].start; if (t >= bb - CUR_H && t < bb + 0.5) { active = i; b = bb; } }
+        if (active > 0) {
+          curtain.style.display = 'block';
+          STRIPS.forEach((s, i) => {
+            const qi = clamp01((t - (b - CUR_H) - i * 0.025) / 0.25), qo = clamp01((t - (b + 0.05) - i * 0.025) / 0.25);
+            const y = t < b + 0.05 ? -1100 * (1 - ease3(qi)) : 1100 * ease3(qo);
+            s.style.transform = `translateY(${y.toFixed(1)}px) rotate(${(t < b + 0.05 ? (1 - qi) * (i % 2 ? 3 : -3) : qo * (i % 2 ? -3 : 3)).toFixed(2)}deg)`;
+          });
+          const k = clamp01(1 - Math.abs(t - b) / 0.2);
+          curNo.style.opacity = clamp01(k * 1.6).toFixed(3);
+          curNo.style.transform = `scale(${(0.5 + 0.5 * Math.min(1, k * 1.4)).toFixed(3)}) rotate(${((t - b) * 60).toFixed(1)}deg)`;
+          curB.textContent = String(active + 1).padStart(2, '0');
+          const lb = HK.CHROME_OFF ? HK.label(scenes[active]) : (scenes[active].label || '');
+          curS.textContent = lb; curS.style.display = lb ? '' : 'none';
+          curNo.style.display = HK.CHROME_OFF && !lb ? 'none' : '';   // 导出时段号不出；没写 label 整块印章不出，不留空牌子（同 06 / 02 / 11）
+        } else { curtain.style.display = 'none'; }
+
+        stageEl.style.opacity = avatarMorph.render(t).toFixed(3);
+        HK.frame(t, stageEl, avatarMorph);
+        document.getElementById('scrubber').value = t.toFixed(2);
+        document.getElementById('time-readout').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s · ${String(cur + 1).padStart(2, '0')} ${S.type}`;
+      }
+
+      let playing = false, t0 = 0, tStart = 0, cur = 0, raf = null;
+      const vid = document.getElementById('avatar-video');
+      const CLOCK = MHEngine.ScriptSync.mediaClock({ meta, duration: DURATION, video: vid, scenes });
+      function seek(t) {
+        cur = Math.max(0, Math.min(DURATION, t)); updateUI(cur);
+        scenes.forEach((s) => { const m = s.comp.media; if (m && m.tagName === 'VIDEO') { try { m.currentTime = Math.max(0, cur - s.start - 0.3) % (m.duration || 1e9); } catch (_) {} } });
+        CLOCK.seek(cur);
+        if (playing) { t0 = performance.now(); tStart = cur; }
+      }
+      function loop() {
+        if (!playing) return;
+        const t = CLOCK.now(tStart + (performance.now() - t0) / 1000); CLOCK.follow(t);
+        if (t >= DURATION) { pause(); seek(DURATION); return; }
+        cur = t; updateUI(t); raf = requestAnimationFrame(loop);
+      }
+      function play() { if (cur >= DURATION - 0.05) cur = 0; playing = true; t0 = performance.now(); tStart = cur; CLOCK.play(cur); scenes.forEach((s) => s.comp.media && s.comp.media.play && s.comp.media.play().catch(() => {})); document.getElementById('btn-play').textContent = '⏸ 暂停'; raf = requestAnimationFrame(loop); }
+      function pause() { playing = false; cancelAnimationFrame(raf); CLOCK.pause(); scenes.forEach((s) => s.comp.media && s.comp.media.pause && s.comp.media.pause()); document.getElementById('btn-play').textContent = '▶ 连播 10 大句型'; }
+      function jumpTo(i) { seek(scenes[i].start + 0.45); }
+
+      document.getElementById('btn-play').addEventListener('click', () => playing ? pause() : play());
+      document.getElementById('btn-replay').addEventListener('click', () => { seek(0); play(); });
+      document.getElementById('scrubber').addEventListener('input', (e) => { pause(); seek(parseFloat(e.target.value)); });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'h' || e.key === 'H') document.getElementById('hud').classList.toggle('hidden');
+        else if (/^[0-9]$/.test(e.key)) { const k = e.key === '0' ? 9 : +e.key - 1; if (scenes[k]) jumpTo(k); }
+      });
+
+      window.__MH_ENGINE__ = { duration: DURATION, seek, play, pause, time: () => cur, isPlaying: () => playing, scenes: scenes.map((s) => ({ type: s.type, start: s.start, dur: s.dur })) };
+      if (params.get('clean') === '1') document.getElementById('hud').classList.add('hidden');
+      seek(params.has('t') ? parseFloat(params.get('t')) : 0);
+    }
+    boot();
+  </script>
+</body>
+</html>

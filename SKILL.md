@@ -1,13 +1,13 @@
 ---
 name: mushanhe-video-engine
-description: mushanhe 视频动效 Skill（Mushanhe Video Engine）——把口播文案或口播视频转成确定性、JSON 驱动的电影级口播视频。12 大电影级流派 × 30 套开箱皮肤，同一份 { meta, theme, scenes } 剧本随时换风格、换皮肤，支持词级字幕同步并一键导出 MP4。用户说“做一条口播视频 / 把这段稿子做成视频 / 换个风格或配色 / 出片”时使用。Use when the user asks to turn a talking-head script or video into a deterministic, JSON-driven cinematic video, switch styles or skins, sync word-level subtitles, or export MP4 (12 styles × 30 skins).
+description: mushanhe 视频动效 Skill（Mushanhe Video Engine）——把口播文案或口播视频转成确定性、JSON 驱动的电影级口播视频。16 大电影级流派 × 34 套开箱皮肤，同一份 { meta, theme, scenes } 剧本随时换风格、换皮肤，支持词级字幕同步并一键导出 MP4。用户说“做一条口播视频 / 把这段稿子做成视频 / 换个风格或配色 / 出片”时使用。Use when the user asks to turn a talking-head script or video into a deterministic, JSON-driven cinematic video, switch styles or skins, sync word-level subtitles, or export MP4 (16 styles × 34 skins).
 ---
 
 > 🌐 **简体中文** | [English](SKILL.en.md)
 
 # Mushanhe Video Engine · v3.5
 
-纯 HTML/CSS/JS，零构建。`core/` 是共享内核（摄影机、字幕、人像、转场），`templates/01_*` ~ `templates/12_*` 是 12 套风格包。
+纯 HTML/CSS/JS，零构建。`core/` 是共享内核（摄影机、字幕、人像、转场），`templates/01_*` ~ `templates/16_*` 是 16 套风格包。
 画面按时间确定性渲染：`?t=37.4` 一定是第 37.4 秒，可逐帧验货、可一键导出 1080p / 4K MP4。
 
 ## 0. 开工前（每次会话做一次，静默；「静默」只管这一节，后面的必停点照样要停）
@@ -23,7 +23,7 @@ description: mushanhe 视频动效 Skill（Mushanhe Video Engine）——把口�
 2. **环境自检**：`python --version` 与 `ffmpeg -version`（ffmpeg 导出 MP4 和 `align.py` 才需要）；有真人口播要对齐时再查 `python -c "import faster_whisper"`；
    再跑 `python core/tools/smoke_test.py --packs 01_industrial_3d --times 3 --out scratch_verify/selfcheck`，真正启动一次无头浏览器，输出 `SMOKE PASS` 即 Playwright 内核就绪（报找不到浏览器时：`pip install playwright` + `playwright install chromium`）。
 
-## 1. 12 大流派总索引（平权，按文案情绪主动推荐；01–06 各 4 套皮肤 + 07–12 各 1 套 = 30 套）
+## 1. 16 大流派总索引（平权，按文案情绪主动推荐；01–06 各 4 套皮肤 + 07–16 各 1 套 = 34 套）
 
 | 风格包 | 美术气质 | 适合题材 | `?theme=`（首个为默认） |
 |---|---|---|---|
@@ -39,6 +39,10 @@ description: mushanhe 视频动效 Skill（Mushanhe Video Engine）——把口�
 | `templates/10_retro_crt/` | 复古 CRT 终端：磷光绿荧光屏、扫描线、ASCII 双线框、打字机逐字 | 编程、黑客 / 安全、复古游戏、命令行工具、极客 | 单皮肤（磷光绿） |
 | `templates/11_stage_glass/` | 发布会流光玻璃：纯黑舞台、液态毛玻璃 Bento、钛金属标题、极光渐变 | 新品发布、AI 产品、高端科技、融资路演、年度总结 | 单皮肤（极光） |
 | `templates/12_fin_terminal/` | 金融数据终端：藏青面板、琥珀功能键、K 线 / sparkline、行情条、评级徽章 | 财经、投资理财、商业分析、数据研报、行业财报 | 单皮肤（终端） |
+| `templates/13_maximalism/` | 极繁拼盘：条纹 / 波点 / 棋盘 / 波浪图案叠图案、6 色色板 + 墨黑描边、标题逐字色块砸下、花朵勋章 / 波浪边印章 / 满屏贴纸、8 条图案长条盖满转场 | 年轻向、潮流种草、创意灵感、节日活动 | 单皮肤（奶油底） |
+| `templates/14_dopamine/` | 多巴胺：热粉 / 柠檬黄 / 天蓝高饱和撞色大色块、果冻按钮面板（上亮下暗 + 厚同色底边）、泡泡球 / 四角星 / 爱心弹跳、彩虹圆弹开转场 | 轻松娱乐、生活好物、穿搭美妆、情绪向 | 单皮肤（热粉底） |
+| `templates/15_sticker/` | 贴纸炸弹：满墙彩色贴纸压暗铺底、厚白边大贴纸右下角翘起、斜着飞来贴上再慢慢压平翘角 | 年轻向、潮流文化、清单盘点、观点输出 | 单皮肤（贴纸墙） |
+| `templates/16_patchwork/` | 拼布被面：格子布 / 波点 / 条纹 / 小花布块拼被面 + 虚线针脚、缝上去的布贴、纽扣 / 线轴 / 别针点缀、从中间抖开、一针针缝出十字打勾 | 手工 / DIY、家居生活、亲子育儿、温暖叙事 | 单皮肤（被面） |
 
 皮肤情绪速配：
 - **01**：`pearl` 明亮专业 · `obsidian` 暗夜高端发布 · `tactical` 户外 / 硬核装备 · `concrete` 冷静建筑 / 企业感
@@ -47,21 +51,21 @@ description: mushanhe 视频动效 Skill（Mushanhe Video Engine）——把口�
 - **04**：`cyber` 默认科技感 · `matrix` 黑客 / 安全 · `amber_lab` 实验 / 风险警示 · `daylight` 白天课堂 / 文档向
 - **05**：`studio_dark` 默认非编 · `color_grade` 调色 / 电影感 · `light_silver` 浅色银灰系 · `broadcast` 直播 / 新闻导播
 - **06**：`zine` 活泼默认 · `acid` 潮酷 / 夜店 / 游戏 · `pop_pink` 甜美 / 美妆 / 生活 · `mono_ink` 漫画 / 强观点
-- **07–12** 无换肤胶囊，选流派即定调：教学感 → 07 · 东方古典 → 08 · 温柔生活 → 09 · 极客复古 → 10 · 高端发布 → 11 · 数据金钱 → 12；
+- **07–16** 无换肤胶囊，选流派即定调：教学感 → 07 · 东方古典 → 08 · 温柔生活 → 09 · 极客复古 → 10 · 高端发布 → 11 · 数据金钱 → 12 · 潮流种草 → 13 · 轻松娱乐 → 14 · 潮流文化 → 15 · 手工温暖 → 16；
   需要微调颜色时在剧本 `theme` 里写该包 `index.html` 白名单里的颜色键（如 08 的 `{ "cinnabar": "#A61B1B" }`）。
-- **推荐口诀**：先看题材匹配「适合题材」列，再看情绪：明亮理性 01/02/09 · 暗夜科技 04/05/10/11/12 · 叙事调查 03 · 年轻冲击 06 · 课堂 07 · 国风 08。
+- **推荐口诀**：先看题材匹配「适合题材」列，再看情绪：明亮理性 01/02/09 · 暗夜科技 04/05/10/11/12 · 叙事调查 03 · 年轻冲击 06 · 课堂 07 · 国风 08 · 潮流种草 13 · 轻松娱乐 14 · 潮流文化 15 · 手工温暖 16。
 
 皮肤优先级（01–06）：URL `?theme=` ＞ 剧本 `theme.preset` ＞ 默认皮肤。展厅右上角有换肤胶囊，点击无刷新切换并同步 URL；`H` 隐藏控制栏时一起隐藏。
-12 套预览页右上角都有「🎨 切换风格 01–12」一键切换器：自动带上当前 `?data=` 剧本（路径自动换算）和当前播放时间，不带 `?theme=`；
+16 套预览页右上角都有「🎨 切换风格 01–16」一键切换器：自动带上当前 `?data=` 剧本（路径自动换算）和当前播放时间，不带 `?theme=`；
 `H` 隐藏控制栏时同步隐藏，`?clean=1`（抽帧 / 导出）与 iframe 嵌入时不出现。
 v3.2.2 起 03 / 11 / 12 目录改名为 `03_investigative_desk` / `11_stage_glass` / `12_fin_terminal`（旧目录网址已失效）；05 的皮肤改名为 `studio_dark` / `color_grade` / `light_silver`，v3.2.1 及更早的旧皮肤名在 `?theme=`、`theme.preset`、`meta.themeCues` 里仍自动兼容（映射见 `templates/05_pro_nle/themes.js`）。
 01 另有 4 个版式变体（场景里写 `"variant"`）：`cover:blueprint` · `stat:gauge` · `steps:conveyor` · `compare:split`，示例见 `templates/01_industrial_3d/demo_variants.json`。
 
-## 2. 句型：10 个图表句型 + 1 个内核句型 `talk`（全部 12 套风格包通用；**写剧本先按第 2.5 节配方选**）
+## 2. 句型：10 个图表句型 + 1 个内核句型 `talk`（全部 16 套风格包通用；**写剧本先按第 2.5 节配方选**）
 
 | `type` | 什么时候才用（口播里真的出现这个结构才用） |
 |---|---|
-| `talk` | 全屏真人 + 按口播弹 1–2 个关键词（内核句型，12 套都能用）。v3.5 起**不再是默认**：全屏只用于配方第 8 条「全屏点睛」（全片 1–2 处、每处 2–3 秒、合计 ≤ 20%），普通过渡句按配方第 9 条并到信息页 |
+| `talk` | 全屏真人 + 按口播弹 1–2 个关键词（内核句型，16 套都能用）。v3.5 起**不再是默认**：全屏只用于配方第 8 条「全屏点睛」（全片 1–2 处、每处 2–3 秒、合计 ≤ 20%），普通过渡句按配方第 9 条并到信息页 |
 | `cover` | 开场标题、章节号 |
 | `stat` | 口播说出了具体数字（数字滚动 + 比例条 + `delta`） |
 | `steps` | 口播说出 ≥3 个有先后的步骤 |
@@ -82,7 +86,7 @@ v3.2.2 起 03 / 11 / 12 目录改名为 `03_investigative_desk` / `11_stage_glas
 ## 2.5 配方表（v3.5，照金样片定稿抄；每种句子一条，四样写死）
 
 金样片 = 46.5 秒口播「我最近把自己做视频动效的这套工具开源了……看看实际用起来到底怎么样。」，06 撞色潮刊做的定稿；
-同一份剧本换到 12 套任何一套都能直接用（v3.5 起配方里的字段 12 套通用）。秒数都是金样片里的全片绝对秒，括号里的剧本片段**照抄格式、换成你的口播原话**。
+同一份剧本换到 16 套任何一套都能直接用（v3.5 起配方里的字段 16 套通用）。秒数都是金样片里的全片绝对秒，括号里的剧本片段**照抄格式、换成你的口播原话**。
 全片固定写：`"meta": { "layout": "fill", "cardDetail": "trim", "avatar": { "fullFrame": "inset", "morph": 0.3, "morphStyle": "snap", … } }`、`"theme": { "pip": "circle" }`。
 
 | # | 配方（什么样的句子） | 人像形态 | 句型 / 组件 | 哪些元素跟哪个词出 | 什么时候退 | 金样片里的样子（秒 · 剧本片段） |
@@ -112,7 +116,7 @@ v3.2.2 起 03 / 11 / 12 目录改名为 `03_investigative_desk` / `11_stage_glas
 11. **缺素材就报错停**：→ `export_mp4.py` 预检 + 页面媒体报错 → `STATUS FAIL missing-media` exit 1，不出片。
 12. **全屏比例**：开场第 1 句用 cover 封面页（人在侧栏）；结尾用 outro 信息页收尾，只用口播原话；全屏（B 画框）占全片 15%–20% 以内，只用于 1–2 处 2–3 秒的短促过渡 / 金句点睛，绝不大段霸屏。→ 剧本层：句 1 `cover` + `then`、句 4 `outro` cue 版、`avatarCues` 只在两处切全屏；逐帧量全屏占比和每处时长。
 
-> 规矩 1 / 7 写的是 06 的样子；其余 11 套是「各自的画框 / 各自的转场」：v3.5 起每套全屏画框用自己的边框、投影、底纹（`--mh-frame-*`），转场仍是各套原来的转场。
+> 规矩 1 / 7 写的是 06 的样子；其余 15 套是「各自的画框 / 各自的转场」：v3.5 起每套全屏画框用自己的边框、投影、底纹（`--mh-frame-*`），转场仍是各套原来的转场。
 
 ## 2.7 AI 的做法（写剧本时照做）
 
@@ -155,7 +159,7 @@ v3.2.2 起 03 / 11 / 12 目录改名为 `03_investigative_desk` / `11_stage_glas
 - `data` 里任意 item 的 **`cue`（v3.4）**：`"词"` 或 `["词", 第几次]` → 这个元素在口播说到这个词的那一帧入场。cue 必须和 `words` 里的字一模一样（数字写法跟 words 走）；
   找不到时退回模板默认节奏并在控制台 warn。本轮 06 的 `steps` / `checklist` / `stat` 和内核 `talk` 读 cue，其余 11 套的图表句型下一轮再接。
 - `sc.avatarCues`：`[[秒, "card|pip|corner|full"], ...]` → 一段之内切换人像形态。
-- **v3.5 配方字段（12 套通用；只在剧本写了才生效，不写 = 各套原样逐帧不变）**——用法照第 2.5 节配方表抄：
+- **v3.5 配方字段（16 套通用；只在剧本写了才生效，不写 = 各套原样逐帧不变）**——用法照第 2.5 节配方表抄：
   - `meta.layout: "fill"` 铺满版式：人像侧栏卡 520×700 / 圆窗 260，组件区 = 屏幕 x 80→1260（侧栏卡）或 →1500（圆窗），y 150→930；
     `meta.avatar.fullFrame: "inset"` 全屏缩进画框（每套用自己的边框 / 投影 / 底纹）；`meta.avatar.morph: 0.3` + `morphStyle: "snap"` 利落版粒子散聚；`meta.cardDetail: "trim"` 卡片细节。
   - 聚光：`steps` / `compare` / `outro` 写了 cue 就自动「讲到哪张亮边微放大、前面的压暗」（`"focus": false` 关掉）。
@@ -171,7 +175,7 @@ v3.2.2 起 03 / 11 / 12 目录改名为 `03_investigative_desk` / `11_stage_glas
 - `meta.audio`：`"voice.wav"` 或 `{ "src", "offset", "volume" }` → 人声主时钟。⚠️ 人像 `<video>` 永远静音，人声只来自 `meta.audio`。
 - `meta.avatar.focus`（v3.4）：`"50% 30%"` → 人像取景焦点；**手机竖屏 / 带旋转信息的素材用 `full` 时必须写**，否则只剩帽顶和门框（不写 = `center top`）。
 - `meta.avatar.cuts`（v3.4）：粗剪剪点（`align.py --cuts` 自动写入）→ 剪点落在换段处由换段盖住，落不到的剪点那一帧人像推近 1.0→1.08 盖住跳切（`cutZoom` 可调）。
-- `theme.pip`（v3.4）：`"circle"` / `"square"` → 画中画圆窗 / 方窗由皮肤参数决定；不写 = 风格包原样（02 / 04 / 06 / 12 方窗，其余圆窗）。
+- `theme.pip`（v3.4）：`"circle"` / `"square"` → 画中画圆窗 / 方窗由皮肤参数决定；不写 = 风格包原样（02 / 04 / 06 / 12 方窗，14 / 15 / 16 圆角方窗，其余圆窗）。
 - `meta.transition`（v3.4，目前只有 06）：`"wipe"`（默认，换段四色色块横扫 + 人像粒子）/ `"cut"`（换段直接切，只有 `"chapter": true` 的段保留色块）。
 - `meta.themeCues`：`[[秒, "obsidian", "角标文字"], ...]` → 按时间换肤（仅 01–06）。
 
@@ -226,7 +230,7 @@ python core/tools/serve.py      # 后台常驻；启动时会打印标准链接�
 - 链接格式固定：`http://127.0.0.1:8765/templates/<风格包>/index.html?data=../../work/<期号>/<剧本>.json&theme=<皮肤>`。
   **禁止带 `clean=1` 或 `t=`**（`clean=1` 会隐藏播放键和风格切换器，页面打开就像一张死图）。给之前自己打开一次，确认能看到底部播放栏和右上角切换器。
 - 链接后面可以每段附一句「这一段讲什么」，但**不能只给文字不给链接**；同时附上：纠错 / 差异清单、丢掉的幻听词、存疑项。
-- 说明同一份剧本可随时换其他 11 套风格（右上角切换器），01–06 还能换皮肤（`?theme=`）。**等用户看完回复**；要改就改完再给一次链接。
+- 说明同一份剧本可随时换其他 15 套风格（右上角切换器），01–06 还能换皮肤（`?theme=`）。**等用户看完回复**；要改就改完再给一次链接。
 
 **⛔ 必停 4 · 导出前**：先报给用户**片长、分辨率、预计耗时、输出文件名**，等用户明确说「导」再运行。
 - 预计耗时 = 片长 × 倍率：人像是 `rough_cut.py` 出的全帧内 1080p 约 1–1.5×；手机 / 相机原片直接当人像约 4–6×；4K 原片当人像 5–8×；`--res 4k` 再乘约 2.5。`export_mp4.py` 启动时也会打印这个估计。
@@ -243,7 +247,7 @@ python core/tools/export_mp4.py --template 06_neobrutalism --data ../../work/ep0
 ## 5. 铁律
 
 - 剧本用 `fetch` 加载，必须通过 `serve.py` 打开，不能双击 HTML。
-- 新需求优先写进剧本或风格包自己的 `themes.js` / 组件。**v3.5 经用户同意新增 `core/cue-kit.js`（配方组件，11 套共用，样子走各套 `--mk-*` 变量）、`core/host-kit.js`（宿主页的铺满版式 / 画框 / 利落散聚 / 牌子层 / 转场无英文）**，`talk.js` 加了 `Badges.registerKinds`（每套自己的牌子造型）和 `outLead`。**v3.4 经用户同意改了 `core/`**：`script-sync.js`（媒体路径按剧本解析 + 缺素材报错、`cue`、人像焦点、剪点推近、`theme.pip`、`?chrome=0`）、新增 `talk.js`（talk 句型）、`engine.css`（导出隐藏英文页签、画中画形状）、`tools/`（`rough_cut.py` 新增；`align.py` / `export_mp4.py` / `inspect_frames.py` / `serve.py` 加防呆）。其他 `core/` 文件没动；以后再改 `core/` 仍要先问用户。
+- 新需求优先写进剧本或风格包自己的 `themes.js` / 组件。**v3.5 经用户同意新增 `core/cue-kit.js`（配方组件，15 套共用，样子走各套 `--mk-*` 变量）、`core/host-kit.js`（宿主页的铺满版式 / 画框 / 利落散聚 / 牌子层 / 转场无英文）**，`talk.js` 加了 `Badges.registerKinds`（每套自己的牌子造型）和 `outLead`。**v3.4 经用户同意改了 `core/`**：`script-sync.js`（媒体路径按剧本解析 + 缺素材报错、`cue`、人像焦点、剪点推近、`theme.pip`、`?chrome=0`）、新增 `talk.js`（talk 句型）、`engine.css`（导出隐藏英文页签、画中画形状）、`tools/`（`rough_cut.py` 新增；`align.py` / `export_mp4.py` / `inspect_frames.py` / `serve.py` 加防呆）。其他 `core/` 文件没动；以后再改 `core/` 仍要先问用户。
 - 组件接口：`create(data, ctx) → { el, layer, avatar, cams, update(localT), w? }`，`ctx = { dur, start, words, cue, cueEnd, clauseEnd }`，`update` 必须确定性。v3.4.1 新增 `core/focus.js`（聚光）、`talk.js` 牌子层 `MHEngine.Badges`。
 - 导出 / 抽帧自动带 `clean=1&chrome=0`（隐藏控制栏、切换器和顶部英文句型页签）；这两个参数**只给工具用**，不进给用户的链接。
 - 快捷键：`空格` 播放 / 暂停 · `1`–`9` / `0` 跳段 · `H` 隐藏控制栏。
